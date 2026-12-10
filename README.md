@@ -24,6 +24,7 @@ mkdir papers               # put the two PDFs here (links in REFERENCES.md)
 make test                  # self-test: needs no PDFs
 make check                 # no-AI pipeline on the Tomita case -> build/tomita-glr/
 make report-ai             # the Claude-written report, rebuilt with crops from your PDFs -> build/report-ai/
+make report-md             # Markdown copy of the report, with badges and annotated figures
 make logs                  # frame-by-frame logs of the reference parser
 ```
 
@@ -36,6 +37,8 @@ make logs                  # frame-by-frame logs of the reference parser
 3. Ask: *"Check papers/MyPaper.pdf with PaperChecker."* Claude follows the skill: it builds a case under `cases/`, transcribes the paper's worked examples, figures and citations into data files, runs the no-AI pipeline over them, adds the judgment calls, and writes the report.
 
 Because every transcription is saved as data, you can audit what Claude read, and the no-AI pipeline re-checks it without Claude.
+
+To enter the data yourself instead, see [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md).
 
 ## Verdict scale
 

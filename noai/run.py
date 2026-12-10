@@ -45,14 +45,17 @@ def main(argv=None):
 
     texts = {k: quotes.pdf_text(p) for k, p in pdfs.items()}
     qrows = []
-    for h in load('data/claims.json')['findings']:
+    claims = load('data/claims.json')
+    author = claims.get('_author', 'author not stated')
+    for h in claims['findings']:
         ok = True
         for q in h['quotes']:
             r, _ = quotes.find(q['text'], texts[q['paper']])
             qrows.append(dict(finding=h['id'], paper=q['paper'], text=q['text'], ratio=r, ok=r >= 0.85))
             ok &= r >= 0.85
         findings.append(dict(id=h['id'], verdict=h['verdict'], scope=h['scope'], papers=h['papers'], where=h['where'],
-                             title=h['title'], detail='', fix=h['fix'], source='human', quotes_ok=ok, crop=h.get('crop')))
+                             title=h['title'], detail=h.get('detail', ''), fix=h['fix'], source='judgment', author=author,
+                             quotes_ok=ok, crop=h.get('crop')))
     rf, rrows = refs.check(load('data/references.json')['entries'], online=a.online)
     findings += rf
 

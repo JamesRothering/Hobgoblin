@@ -6,7 +6,7 @@ CASE ?= cases/tomita-glr
 OUT ?= build/tomita-glr
 PY ?= python3
 
-.PHONY: setup check check-online test logs report-ai all clean
+.PHONY: setup check check-online test logs report-ai report-md all clean
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -35,7 +35,11 @@ report-ai: check
 	rm -rf build/report-ai/img && cp -r $(OUT)/img build/report-ai/img
 	$(PY) -m noai.html2pdf build/report-ai/index.html build/report-ai/PaperChecker-report-Tomita.pdf
 
-all: test check report-ai
+# Markdown copy of the report: REPORT.md, coloured badges, crops and annotated figures (needs Node.js)
+report-md: check
+	$(PY) tools/report_to_md.py $(CASE)/report-ai $(OUT)/img
+
+all: test check report-ai report-md
 
 clean:
 	rm -rf build

@@ -69,7 +69,7 @@ def render(R):
     out = [f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
            f'<title>{e(R["case"]["title"])}: deterministic check</title><style>{CSS}</style></head><body><main>']
     out.append(f'<p class="meta">hobgoblin, no-AI pipeline. Every verdict below comes from a fixed rule applied to the case data, '
-               f'or from a human-written claims file (marked "human judgment"). Generated {e(R["generated"])}.</p>')
+               f'or from the claims file (marked "judgment from claims.json", with its author). Generated {e(R["generated"])}.</p>')
     out.append(f'<h1>{e(R["case"]["title"])}</h1>')
     for k, p in papers.items():
         lvl = rollup(F, k)
@@ -85,7 +85,9 @@ def render(R):
     out.append(f'<h2>Findings ({len(F)})</h2><table><tr><th>Verdict</th><th>Scope</th><th>Paper</th><th>Where</th><th>Finding</th><th>Fix</th><th>Basis</th></tr>')
     order = 'XDOMNU'
     for f in sorted(F, key=lambda f: (order.index(f['verdict']), f['id'])):
-        basis = 'machine check' if f['source'] == 'machine' else 'human judgment' + ('' if f.get('quotes_ok', True) else '; QUOTE NOT FOUND')
+        basis = ('machine check' if f['source'] == 'machine' else
+                 f'judgment from claims.json ({f.get("author", "author not stated")}); ' +
+                 ('quoted phrases found in the paper' if f.get('quotes_ok', True) else 'QUOTE NOT FOUND'))
         out.append(f'<tr><td>{badge(f["verdict"])}</td><td>{e(f["scope"])}</td><td>{e(", ".join(p.upper() for p in f["papers"]))}</td>'
                    f'<td>{e(f["where"])}</td><td><b>{e(f["title"])}</b><br><span class="src">{e(f.get("detail", ""))}</span>'
                    f'{"<br>" + img(f["crop"]) if f.get("crop") else ""}</td><td>{e(f["fix"])}</td><td class="src">{e(basis)}</td></tr>')
