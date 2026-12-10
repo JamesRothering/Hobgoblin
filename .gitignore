@@ -1,0 +1,5 @@
+build/
+papers/
+__pycache__/
+*.pyc
+.DS_Store
