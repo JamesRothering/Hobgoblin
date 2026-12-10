@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomita parsing papers verification</title>
+<meta name="claude:search" content="A referee-style verification report on two scholarly papers about Tomita's generalized LR parsing algorithm (1985 conference paper and 1987 journal paper). It gives a roll-up verdict per paper, a findings register, step-by-step checks of every worked-example trace frame shown beside the printed figure with red-pen markings, a claims inventory, a cross-paper comparison and a citation audit. Looks like a marked-up referee report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a referee's verification report, read closely and acted on by authors
+   IDEA the marked-up referee sheet: printed figures pasted in, red-pen boxes on the errors, a verdict stamp per item
+   PICTURE the verdict ladder at the top, both papers placed on it, each finding a coloured tick on its paper's strip
+   COLOUR white paper, near-black ink, red pen for errors, one slate blue for structure; verdict hues as a graded scale
+   TYPE Source Serif 4 for headings, Inter for text and tables
+   LAYOUT finding and ladder across the first screen; below, register, findings with figures, step tables; phone stacks everything */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161b);--ink:light-dark(#121212,#e9edf1);--mute:light-dark(#555c66,#a7b0ba);--rule:light-dark(#d9dde2,#2b333b);--panel:light-dark(#f2f5f7,#182027);--blue:light-dark(#2e6f8e,#7fb6d1);--pen:light-dark(#d0021b,#ff5a6a);
+--vC:#1a7f4b;--vN:#5d7385;--vM:#c27c0e;--vO:#d4570f;--vD:#c8102e;--vX:#7a1440;--vU:#8a8f98}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:.5em}h3{font-size:21px;margin-bottom:.35em}
+p{max-width:72ch;margin:.5em 0}a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+code{font-size:.92em;background:var(--panel);padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+.v{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;color:#fff;padding:2px 8px;border-radius:3px;line-height:1.5}
+.vC{background:var(--vC)}.vN{background:var(--vN)}.vM{background:var(--vM)}.vO{background:var(--vO)}.vD{background:var(--vD)}.vX{background:var(--vX)}.vU{background:var(--vU)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font-weight:600;text-align:left;border-bottom:2px solid var(--ink);padding:8px 10px 6px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+.paper{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:6px}
+.paper img{display:block;width:100%;height:auto}
+@media print{.scroll{overflow:visible!important}.band{padding:18px 0}.toc{display:none}.find,.step,tr{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--rule)}
+.top .meta{color:var(--mute);font-size:14px;margin:0 0 14px}
+.top h1{font-size:clamp(32px,4.4vw,48px);max-width:22ch}
+.lede{font-size:18px;max-width:68ch;margin:16px 0 0}
+.ladder{margin-top:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.rung{border-top:6px solid;padding:8px 8px 10px;background:var(--panel);font-size:13.5px;line-height:1.35}
+.rung b{display:block;font-size:14px;margin-bottom:2px}
+.rung.on{outline:2px solid var(--ink);outline-offset:-2px;background:var(--bg)}
+.place{margin-top:10px;font-size:13px;font-weight:600}
+.strips{margin-top:22px;display:grid;gap:14px}
+.strip{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:14px;align-items:center}
+.strip .name{font-weight:600;font-size:15px;line-height:1.3}
+.strip .name span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ticks{display:flex;flex-wrap:wrap;gap:4px}
+.tick{display:inline-grid;place-items:center;min-width:42px;height:30px;padding:0 6px;color:#fff;font-size:12.5px;font-weight:600;border-radius:3px;text-decoration:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin-top:26px;padding-top:14px;border-top:1px solid var(--rule)}
+@media(max-width:820px){.ladder{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}}
+@media(max-width:600px){.strip{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="wrap">
+<p class="meta">PaperChecker verification report · Phase 1 (internal consistency, worked examples, figures against text, cross-paper comparison, cited references) · Prepared 9 December 2026</p>
+<h1>Both Tomita papers are substantially correct, but neither is totally correct</h1>
+<p class="lede">The algorithm, its parsing table, and almost every one of the 50 printed trace frames check out against an independent re-run. What fails is reporting: the final parse forest printed in both papers does not match the trace it summarises, several figures carry wrong labels, and the 1987 paper overstates its grammar coverage and draws two empirical conclusions its own figures do not show. Every error is fixable by erratum; none overturns the algorithm.</p>
+<div class="ladder" id="ladder"></div>
+<div class="strips" id="strips"></div>
+<div class="legend" id="legend"></div>
+<nav class="toc scroll" aria-label="Sections"><a href="#scale">Verdict scale</a><a href="#method">Method</a><a href="#register">Findings register</a><a href="#findings">Findings in detail</a><a href="#ex1">Worked example 1</a><a href="#ex2">Example 2</a><a href="#ex3">Example 3</a><a href="#figs">Figures</a><a href="#claims">Claims inventory</a><a href="#cross">Paper 1 vs Paper 2</a><a href="#refs">References</a><a href="#next">Phase 2</a></nav>
+</div></header>
+
+<style>
+.papers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:6px}
+.pcard{border:1px solid var(--rule);border-radius:4px;padding:16px 18px}
+.pcard h3{font-size:19px}
+.pcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:10px 0 0;font-size:14.5px}
+.pcard dt{color:var(--mute)}.pcard dd{margin:0}
+@media(max-width:700px){.papers{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+<h2>The two papers under review</h2>
+<div class="papers">
+<div class="pcard"><h3>Paper 1 (P1) · 1985</h3><p style="margin:0">Masaru Tomita, “An Efficient Context-free Parsing Algorithm for Natural Languages.” <i>Proceedings of IJCAI-85</i>, pp. 756–763.</p>
+<dl><dt>Roll-up</dt><dd><b>Level 3</b>: substantially correct, errata required</dd><dt>Why</dt><dd>One worked-example output that does not follow (F01); one overstated comparison (F06)</dd></dl></div>
+<div class="pcard"><h3>Paper 2 (P2) · 1987</h3><p style="margin:0">Masaru Tomita, “An Efficient Augmented-Context-Free Parsing Algorithm.” <i>Computational Linguistics</i> 13(1–2), pp. 31–46.</p>
+<dl><dt>Roll-up</dt><dd><b>Level 3</b>: substantially correct, errata required</dd><dt>Why</dt><dd>Same worked-example error (F01), plus an overstated grammar coverage claim in the abstract (F02) and three empirical claims its own figures do not support (F03, F04, F05)</dd></dl></div>
+</div>
+<p style="margin-top:16px"><b>Do they contradict each other?</b> Mostly no. P2 is a revised and extended journal version of P1. It contradicts P1 in one place, on which grammars the algorithm handles (F02). It quietly drops two P1 claims, the critique of Earley’s forest and the novelty claim, without explanation. And it reprints P1’s worked example and figures with their errors uncorrected. Full comparison: <a href="#cross">Paper 1 vs Paper 2</a>.</p>
+</div></section>
+
+<style>
+.scale td:first-child{white-space:nowrap}
+.rules{display:grid;gap:8px;margin-top:10px}
+.rule{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start;border-left:6px solid;padding:6px 0 6px 12px}
+.rule b{font-size:15px}
+.scope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.scope div{background:var(--panel);padding:10px 12px;border-radius:4px;font-size:14.5px}
+@media(max-width:700px){.scope{grid-template-columns:minmax(0,1fr)}.rule{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="scale" style="background:var(--panel)"><div class="wrap">
+<h2>How each item is judged</h2>
+<p>Every step, figure, claim and citation gets exactly one verdict. The verdict says what the evidence shows, not how important the item is. Importance is the item’s <b>scope</b>. Verdict and scope together set the paper’s roll-up level.</p>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px;margin-top:12px"><table class="scale stack">
+<thead><tr><th>Verdict</th><th>Standard it must meet</th><th>Example from these papers</th></tr></thead>
+<tbody id="scaleRows"></tbody></table></div>
+<h3 style="margin-top:26px">Scope</h3>
+<div class="scope">
+<div><b>Core.</b> The paper’s stated contribution: the algorithm’s correctness, which grammars it handles, and its complexity, as claimed in the abstract or conclusions.</div>
+<div><b>Supporting.</b> Evidence offered for the core: worked examples, empirical results, comparisons with other algorithms.</div>
+<div><b>Presentation.</b> Labels, captions, wording, figure-to-text agreement, and the reference list.</div>
+</div>
+<h3 style="margin-top:26px">Roll-up rule for a whole paper</h3>
+<p>A paper’s level is the worst level any of its findings triggers. Only Level 1 means “totally correct”.</p>
+<div class="rules" id="rules"></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+<h2>What was checked, and how</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Check</th><th>How it was done</th><th>Coverage</th></tr></thead>
+<tbody>
+<tr><td>Parsing table</td><td>Rebuilt the SLR(1) table (simple LR with one token of lookahead) from the grammar in Fig. 1 / Fig. 2.1 by code and compared it with the printed table</td><td>All 13 states, 9 columns</td></tr>
+<tr><td>Worked-example traces</td><td>Wrote an independent implementation of the algorithm (graph-structured stack, sub-tree sharing, local ambiguity packing) driven by the papers’ own tables. Every printed frame was then compared with the reference run, on stack vertices, edges, pending actions and new forest nodes.</td><td>50 printed frames across 3 sentences, plus 2 final forest listings</td></tr>
+<tr><td>Ambiguity counts</td><td>Brute-force parse counting for each example sentence. The “Earley defect” sentences were counted both correctly and as Earley’s representation would encode them.</td><td>Every count stated in either paper</td></tr>
+<tr><td>Figures against text</td><td>Read each figure at 300 dpi and compared labels, axes and captions with the sentences that cite them</td><td>Every figure and table in both papers</td></tr>
+<tr><td>Empirical claims</td><td>Compared the stated conclusions with the plotted data. For the forest-size claim, re-ran the paper’s sentence schema through the reference implementation.</td><td>Figs. 5.1–5.5, §8</td></tr>
+<tr><td>Cross-paper</td><td>Compared the two papers claim by claim, section by section</td><td>All shared material</td></tr>
+<tr><td>Cited references</td><td>Checked bibliographic details against public records (ACL Anthology, IJCAI, ACM, publisher indexes), and checked that the attributed statement appears in the cited work where that work was reachable</td><td>41 entries. 23 checked against a public record, the rest marked “not checked”</td></tr>
+</tbody></table></div>
+<p style="color:var(--mute);font-size:14.5px"><b>Limits.</b> The figures are scans, so where a label is blurred the confidence is given. Node numbers depend on the order in which pending reductions are run, which neither paper specifies. Structure (label, span, children) was compared, never raw numbers alone. Earley’s 1968 thesis was not accessible. Literature beyond the cited works is Phase 2 and is listed only as leads at the end.</p>
+</div></section>
+
+<section class="band" id="register" style="background:var(--panel)"><div class="wrap">
+<h2>Findings register</h2>
+<p>21 findings. Items verified as correct are listed separately in the <a href="#claims">claims inventory</a> and the step tables.</p>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px"><table class="stack">
+<thead><tr><th>ID</th><th>Verdict</th><th>Scope</th><th>Paper</th><th>Where</th><th>Finding</th><th>Fix</th></tr></thead>
+<tbody id="regRows"></tbody></table></div>
+</div></section>
+
+<style>
+.find{border-top:2px solid var(--ink);padding-top:18px;margin-top:34px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px}
+.find .head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.find .head h3{margin:0;flex:1 1 20em}
+.find .tag{font-size:13px;color:var(--mute)}
+.find dl{margin:0;display:grid;gap:10px}
+.find dt{font-weight:600;font-size:14px}
+.find dd{margin:0;font-size:15px}
+.figbox{position:relative}
+.figbox .ov{position:absolute;inset:6px;pointer-events:none}
+.figbox .ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk{position:absolute;border:3px solid var(--pen);border-radius:3px}
+.mk.d{border-style:dashed}
+.pin{position:absolute;transform:translate(-50%,-50%);background:var(--pen);color:#fff;font:700 12.5px/1 Inter,sans-serif;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.cap{font-size:13.5px;color:var(--mute);margin-top:6px}
+.cap b{color:var(--pen)}
+@media(max-width:820px){.find{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="findings"><div class="wrap">
+<h2>Findings in detail</h2>
+<p>Each finding shows the printed figure where one exists, with red-pen marks on the problem, what the paper says, what the check found, why it matters, and the erratum that would fix it.</p>
+<div id="findList"></div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:0;margin-top:10px}
+.step{display:grid;grid-template-columns:3.2em minmax(0,1.25fr) minmax(0,1fr) 9.5em;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.step .n{font-weight:700;font-size:14px;color:var(--mute);padding-top:4px}
+.step .t{font-size:14.5px}
+.step .t p{margin:0 0 6px;max-width:none}
+.step .t .pp{color:var(--mute)}
+.step .vv{padding-top:3px}
+.step.bad{background:linear-gradient(90deg,color-mix(in srgb,var(--pen) 8%,transparent),transparent 70%)}
+.stephead{display:grid;grid-template-columns:3.2em minmax(0,1.25fr) minmax(0,1fr) 9.5em;gap:14px;font-weight:600;font-size:13.5px;border-bottom:2px solid var(--ink);padding:6px 0}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;font-size:14px}
+@media(max-width:760px){.step,.stephead{grid-template-columns:2.4em minmax(0,1fr)}.step .t,.step .vv{grid-column:2}.stephead span:nth-child(n+3){display:none}}
+</style>
+<section class="band" id="ex1" style="background:var(--panel)"><div class="wrap">
+<h2>Worked example 1: “I saw a man in the park with a telescope”</h2>
+<p>P2 §4.1 (pp. 35–38). The same frames are P1 Figs. 8–19 (pp. 759–761). Grammar and table: P1 Figs. 1–2, P2 Figs. 2.1–2.2. The reference run reaches the same 26 forest nodes and 5 parses. In the frames, numbers above circles are LR states and numbers above squares are forest-node pointers.</p>
+<div class="tally" id="tally1"></div>
+<div class="stephead"><span>#</span><span>Printed frame</span><span>What the paper says, and what the check found</span><span>Verdict</span></div>
+<div class="steps" id="steps1"></div>
+</div></section>
+
+<section class="band" id="ex2"><div class="wrap">
+<h2>Worked example 2: “That information is important is doubtful”</h2>
+<p>P2 §4.2 (pp. 38–40), new in P2. The table was rebuilt from the five-rule grammar and matches the print. <i>That</i> may be *that, *det or *n.</p>
+<div class="tally" id="tally2"></div>
+<div class="stephead"><span>#</span><span>Printed frame</span><span>What the paper says, and what the check found</span><span>Verdict</span></div>
+<div class="steps" id="steps2"></div>
+</div></section>
+
+<section class="band" id="ex3" style="background:var(--panel)"><div class="wrap">
+<h2>Worked example 3: “I * a *” (unknown words)</h2>
+<p>P2 §4.3 (pp. 40–42), new in P2. Each <code>*</code> may be *det, *n, *v or *prep. P2 runs pending reductions breadth-first, so its node numbers differ from a depth-first run. The structure matches exactly.</p>
+<div class="tally" id="tally3"></div>
+<div class="stephead"><span>#</span><span>Printed frame</span><span>What the paper says, and what the check found</span><span>Verdict</span></div>
+<div class="steps" id="steps3"></div>
+</div></section>
+
+<section class="band" id="figs"><div class="wrap">
+<h2>Figures and tables</h2>
+<p>The trace frames are covered above. These are the remaining figures that carry claims.</p>
+<div class="stephead"><span>#</span><span>Figure</span><span>What it is offered as, and what the check found</span><span>Verdict</span></div>
+<div class="steps" id="stepsF"></div>
+</div></section>
+
+<section class="band" id="claims" style="background:var(--panel)"><div class="wrap">
+<h2>Claims inventory</h2>
+<p>Statements outside the traces, each with its verdict and the basis for it.</p>
+<h3 style="margin-top:18px">Paper 1 (1985)</h3>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px"><table class="stack"><thead><tr><th>Where</th><th>Claim</th><th>Verdict</th><th>Basis</th></tr></thead><tbody id="c1"></tbody></table></div>
+<h3 style="margin-top:26px">Paper 2 (1987)</h3>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px"><table class="stack"><thead><tr><th>Where</th><th>Claim</th><th>Verdict</th><th>Basis</th></tr></thead><tbody id="c2"></tbody></table></div>
+</div></section>
+
+<section class="band" id="cross"><div class="wrap">
+<h2>Paper 2 extends Paper 1; it contradicts it once</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Paper 1 (1985)</th><th>Paper 2 (1987)</th><th>Relationship</th></tr></thead><tbody id="xRows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="refs" style="background:var(--panel)"><div class="wrap">
+<h2>Cited references</h2>
+<p>Phase 1 asks two questions of every citation: is the bibliographic record right, and does the cited work say what the paper says it does? “Not checked” means the entry was not compared with a public record in this pass. It does not mean the entry is wrong.</p>
+<h3 style="margin-top:18px">Paper 1 reference list</h3>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px"><table class="stack"><thead><tr><th>Ref</th><th>Cited for</th><th>Record</th><th>Attribution</th><th>Verdict</th></tr></thead><tbody id="r1"></tbody></table></div>
+<h3 style="margin-top:26px">Paper 2 reference list</h3>
+<div class="scroll" style="background:var(--bg);padding:4px 12px;border-radius:4px"><table class="stack"><thead><tr><th>Ref</th><th>Cited for</th><th>Record</th><th>Attribution</th><th>Verdict</th></tr></thead><tbody id="r2"></tbody></table></div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<h2>Phase 2 leads (not yet verified)</h2>
+<p>These come from the wider literature, outside the cited works. They are listed so a reader knows where the paper may face outside contradiction. None of them has been verified against sources yet, and none affects the Phase 1 verdicts above.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Claim in the papers</th><th>Lead to check</th></tr></thead><tbody>
+<tr><td>P1 §6.1: the algorithm “can handle ε-grammars and left-recursive grammars”</td><td>Later GLR work (Nozohoor-Farshi; Scott &amp; Johnstone’s right-nulled GLR) reports that Tomita’s original formulation mishandles some grammars with ε-rules and hidden left recursion.</td></tr>
+<tr><td>P1 §1 and P2: the algorithm runs in polynomial time. Neither paper proves this.</td><td>Johnson’s complexity analysis of Tomita’s algorithm, reported as time polynomial in n with exponent tied to the longest rule. This would support P1’s O(n⁵) remark for Fig. 20.</td></tr>
+<tr><td>P1 §6.3: Earley’s representation cannot be used for all-path parsing</td><td>Later shared packed forest constructions built on Earley recognisers (e.g., Scott 2008) bear on how general the critique is.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:26px">Sources consulted</h3>
+<p style="font-size:14.5px">Earley 1970: <a href="https://cacm.acm.org/author/jay-earley">CACM record</a>, <a href="http://disi.unitn.it/~bernardi/Courses/CompLing/Papers/earley70.pdf">full text</a> · Pratt 1975: <a href="https://ijcai.org/proceedings/1975/67">IJCAI proceedings</a> · Graham, Harrison &amp; Ruzzo 1980: <a href="https://www.doi.org/10.1145/357103.357112">ACM DL</a> · Valiant 1975: <a href="https://api.crossref.org/works/10.1016%2FS0022-0000%2875%2980046-8">Crossref</a> · Fischer &amp; Meyer 1971: <a href="https://computer.org/csdl/proceedings/pact/1998/8591/00/index.html">IEEE CSDL</a> · Church &amp; Patil 1982: <a href="https://dspace.mit.edu/handle/1721.1/149026">MIT DSpace</a> · Shieber 1983: <a href="https://aclanthology.org/P83-1017/">ACL Anthology</a> · Shieber 1984: <a href="https://dash.harvard.edu/server/api/core/bitstreams/7312037c-49a0-6bd4-e053-0100007fdf3b/content">Harvard DASH</a> · Pereira 1985: <a href="https://aclanthology.org/P85-1017/">ACL Anthology</a> · Kay 1984: <a href="https://preview.aclanthology.org/json-schema/P84-1018">ACL Anthology</a> · Tennant et al. 1983: <a href="https://aclanthology.org/P83-1023/">ACL Anthology</a> · Hayes et al. 1986: <a href="https://aclanthology.org/C86-1138/">ACL Anthology</a> · Tomita &amp; Carbonell 1986: <a href="https://aclanthology.org/C86-1149/">ACL Anthology</a>, <a href="https://dblp.uni-trier.de/rec/conf/coling/TomitaC86.html">dblp</a> · Carbonell &amp; Tomita 1987: <a href="https://aclanthology.org/www.mt-archive.info/70/Nirenburg-1987-TOC.htm">book contents</a> · Kaplan &amp; Bresnan 1982: <a href="https://pargram.w.uib.no/?p=52">ParGram bibliography</a> · Aho &amp; Johnson 1974: <a href="https://lin-web.clarkson.edu/class/cs445/aho-johnson.pdf">full text</a> · Bouckaert et al. 1975: <a href="https://cs.reviewer.ly/app/publication/870a8e72-2fe2-467b-95c8-970098da9aac">index entry</a> · Tomita 1985 thesis: <a href="https://csd.cs.cmu.edu/academics/doctoral/degrees-conferred/masaru-tomita">CMU record</a> · Tomita 1985 (P1): <a href="https://ijcai.org/proceedings/1985/149">IJCAI proceedings</a></p>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--rule);color:var(--mute);font-size:13.5px"><div class="wrap">PaperChecker, Phase 1 report. Figure crops are reproduced from the papers under review for verification purposes only. The reference implementation and the frame-by-frame logs are available on request.</div></footer>
+
+<script>
+{
+const V={C:['Correct','vC'],N:['Correct, with note','vN'],M:['Minor error','vM'],O:['Overstated','vO'],D:['Does not follow','vD'],X:['Contradicted','vX'],U:['Unverifiable','vU'],K:['Not checked','vU']};
+const badge=c=>`<span class="v ${V[c][1]}">${V[c][0]}</span>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* verdict scale */
+const scale=[
+['C','Re-derived independently (by code, by counting, or from the cited source) and matches exactly.','The parsing table; 14 parses for the stack-list sentence; every frame of the unknown-word trace.'],
+['N','Correct in substance. The wording or framing is loose, but no reader acting on it would reach a wrong result.','“the rest of the sentence ‘the telescope’” when the remaining words are “a telescope” (F12).'],
+['M','Wrong as printed, but the intended content can be recovered from context, and no conclusion depends on it. Typos, mislabels, citation details.','A stack drawn with state 11 where the table requires 12 (F07).'],
+['O','The claim is broader than the paper’s own argument or data supports. It would be correct if narrowed.','“all possible parses can be represented in almost O(log n) space”, when the paper’s data grow faster (F05).'],
+['D','The step or conclusion does not follow from what precedes it, or from the evidence offered. A reader who relies on it gets a wrong result.','The final forest listing, which does not match the trace it summarises (F01).'],
+['X','The paper’s own figures, its companion paper, or the cited source directly state the opposite.','“speed is not affected by sentence length, as discussed in section 5”, while Fig. 5.1 shows time rising with length (F04).'],
+['U','Cannot be checked from the paper and the sources reachable in this phase. This is not an accusation.','Timings on a Symbolics 3600 (F21).']];
+document.getElementById('scaleRows').innerHTML=scale.map(r=>`<tr><td>${badge(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const levels=[
+['#1a7f4b','Level 1','Totally correct','Only “Correct” and “Correct, with note”.'],
+['#c9a227','Level 2','Correct with minor errata','Adds “Minor error” items, any number. No overstated, unsupported or contradicted claims.'],
+['#d4570f','Level 3','Substantially correct, errata required','Any “Overstated” item, or any “Does not follow” or “Contradicted” in supporting or presentation scope. The core result stands once these are corrected.'],
+['#c8102e','Level 4','Significant problems','A core claim does not follow or is contradicted, but could be repaired without changing the main result.'],
+['#7a1440','Level 5','Not sound','The core contribution itself fails.']];
+document.getElementById('rules').innerHTML=levels.map(l=>`<div class="rule" style="border-color:${l[0]}"><b>${l[1]}</b><div><b>${l[2]}.</b> ${l[3]}</div></div>`).join('');
+document.getElementById('ladder').innerHTML=levels.map((l,i)=>`<div class="rung${i===2?' on':''}" style="border-color:${l[0]}"><b>${l[1]}</b>${l[2]}${i===2?'<div class="place">◀ Paper 1 and Paper 2</div>':''}</div>`).join('');
+
+/* findings */
+const F=[
+{id:'F01',v:'D',s:'Supporting',p:'P1, P2',w:'P1 Fig. 19; P2 p. 38',t:'The final parse forest listing contradicts the trace it summarises',fix:'Print 22 [NP (13 20) (5 23)] and 25 [S (1 24) (15 20) (7 23)]',
+img:'PFOREST2B',W:1470,H:420,marks:[{b:[412,90,336,46],n:1},{b:[672,214,196,46],n:2}],cap:'<b>1</b> missing packed alternative (5 23). <b>2</b> “(15 22)” must be “(15 20)”. Crop: P2 p. 38; P1 Fig. 19 is identical.',
+says:'The forest returned for the example sentence is listed with <code>22 [NP (13 20)]</code> and <code>25 [S (1 24) (15 22) (7 23)]</code>.',
+check:'Running the algorithm on the paper’s own table: after PP 23 is built, <code>re5</code> creates NP(5 23) on the same stack edge (vertex 7 to state 12) as node 22, so it is packed into 22. P2’s own frame 27 shows exactly that, with no new node. The last step runs <code>re2</code> from state 5 along two paths, giving S(15 20) and S(7 23); frame 30 shows both packing into 25. Read literally, “(15 22)” applies S → S PP to an NP, which no rule allows.',
+why:'As printed, the listing encodes 2 trees instead of the sentence’s 5, and has 2 packed nodes where P2 §3.2 says there are three, “one with three subnodes and two with two subnodes”. Fig. 3.2 draws the missing packed NP. A reader who implements from the listing gets a wrong forest.',conf:'High. Confirmed by the reference run and by the paper’s own frames 27 and 30.'},
+{id:'F02',v:'O',s:'Core',p:'P2',w:'P2 abstract; §1',t:'P2 claims the algorithm handles “arbitrary context-free grammars”; P1 says it cannot handle cyclic ones',fix:'Restore P1’s qualifier: “arbitrary non-cyclic context-free grammars”',
+says:'P2 abstract: “it can handle arbitrary context-free grammars, including ambiguous grammars”. §1 repeats this. P2 states no restriction anywhere.',
+check:'P1 abstract says “arbitrary non-cyclic context-free grammars”. P1 §6.1 says the algorithm “is not able to handle infinitely ambiguous grammars and cyclic grammars… If a grammar is cyclic, our algorithm never terminates” (Figs. 21–22). Nothing in P2 changes the algorithm in a way that would remove this limit.',
+why:'The capability statement in P2’s abstract is false for a class of grammars that P1 itself demonstrates. It is the one direct contradiction between the papers.',conf:'High.'},
+{id:'F03',v:'D',s:'Supporting',p:'P2',w:'P2 §5, Fig. 5.5 (p. 43)',t:'Fig. 5.5 is captioned and cited as parsing time, but it plots stack size',fix:'Supply the timing plot, or recaption the figure as stack size and withdraw the timing conclusion',
+img:'FIG55',W:1264,H:900,marks:[{b:[170,118,66,585],n:1},{b:[285,795,712,64],n:2}],cap:'<b>1</b> The y-axis reads “Size of GS Stack (the number of vertices)”. <b>2</b> The caption reads “Parsing time and ambiguity.”',
+says:'“Figure 5.5 shows the relationship between the parsing time and the ambiguity of a sentence… It is concluded that our algorithm can parse… a very ambiguous sentence with a million possible parses in a reasonable time.”',
+check:'The plotted quantity is the number of graph-structured stack vertices, not time. No timing data for ambiguous sentences appears anywhere in the paper.',
+why:'The “million parses in reasonable time” conclusion rests on a figure that does not measure time. Stack size is a plausible proxy, but the paper does not argue that it is one.',conf:'High.'},
+{id:'F04',v:'X',s:'Supporting',p:'P2',w:'P2 §8 (p. 45) against Fig. 5.1',t:'§8 says speed is not much affected by sentence length “as discussed in section 5”; Fig. 5.1 shows it is',fix:'Drop “as discussed in section 5”, or give the data for the Symbolics parser',
+img:'FIG51_52',W:2380,H:914,marks:[{a:[200,650,950,250]}],cap:'Fig. 5.1 (left): parsing time rises from under 1 s at 5 words to 6–9 s at 25–30 words.',
+says:'“This speed does not seem to be affected very much by the length of sentence or the size of grammar, as discussed in section 5.”',
+check:'Section 5’s Fig. 5.1 shows time increasing with length. Section 5 shows grammar size only as an Earley/Tomita ratio (Fig. 5.3), never as absolute time. The §8 sentence describes the later Symbolics, character-based parser, but it cites §5 as support, and §5 says the opposite.',
+why:'An internal cross-reference that supports the opposite claim.',conf:'High.'},
+{id:'F05',v:'O',s:'Supporting',p:'P2',w:'P2 §5, Fig. 5.4 (p. 42)',t:'“All possible parses can be represented in almost O(log n) space” is contradicted by the shape of the paper’s own data',fix:'“grows roughly as (log n)², i.e. polynomially in sentence length”',
+img:'FIG53_54',W:2380,H:970,marks:[{l:[1256,649,2093,160]}],cap:'Dashed chord from the first to the last point. On a log axis, O(log n) would put the points on a straight line; they bow below the chord, so growth is faster than logarithmic.',
+says:'For sentences “noun verb det noun (prep det noun)<sup>n−1</sup>”, “all possible parses can be represented in almost O(log n) space, where n is the number of possible parses”. Footnote 5: “In practice; not in theory.”',
+check:'The plotted points (x on a log scale) curve upward: successive gaps grow from about 30 to about 85 nodes. Re-running the same schema through the reference implementation (0 to 12 PPs, 1 to 742,900 parses) gives forest sizes of 8, 16, 26, 38, 52, 68, 86, 106, 128, 152, 178, 206, 236 nodes. The second difference is a constant 2, so size is quadratic in the number of PPs, which is itself proportional to log n. Size therefore grows as Θ((log n)²). Absolute counts differ from Fig. 5.4 because the grammar differs; the shape agrees.',
+why:'The footnote excuses theory, but the practical data contradict the claim too. The correct statement, polynomial in length, is still a strong result.',conf:'High.'},
+{id:'F06',v:'O',s:'Supporting',p:'P1',w:'P1 abstract; §6.1; §7',t:'“More efficient than any existing general parsing algorithm” goes beyond the evidence',fix:'Limit the claim to the measured comparison with Earley’s algorithm, as P2 does',
+says:'Abstract: “seems more efficient than any existing algorithms including the Cocke-Younger-Kasami algorithm and Earley’s algorithm”. §6.1: “It is therefore safe to conclude that our algorithm is more efficient than any existing general parsing algorithms…”',
+check:'The support is a qualitative argument (precomputed item sets), plus a measured comparison against Earley’s algorithm alone, reported in the thesis and later in P2 §5. CYK (Cocke–Younger–Kasami), chart parsers, Graham–Harrison–Ruzzo and Bouckaert et al. are discussed but not measured.',
+why:'“Safe to conclude” is stronger than an argument plus one benchmark can carry. P2 narrows the claim appropriately.',conf:'High.'},
+{id:'F07',v:'M',s:'Presentation',p:'P1, P2',w:'P1 Fig. 3; P2 Fig. 2.3',t:'Two stacks in the stack-list figure show a state the table cannot produce',fix:'Rows 13–14 should read “0 NP 2 *v 7 NP 12 *p 6”',
+img:'FIG23',W:1200,H:1840,marks:[{b:[850,1176,160,80],n:1},{b:[850,1266,160,80],n:2}],cap:'<b>1, 2</b> “NP 11” follows state 7. The table gives goto(7, NP) = 12. Fig. 2.4 merges these two stacks at 12, correctly.',
+says:'The stack list after shifting <i>with</i>. Its last two rows read <code>0 NP 2 *v 7 NP 11 *p 6</code>.',
+check:'The reference simulation reproduces all 14 stacks. Two of them are <code>0 NP 2 *v 7 NP 12 *p 6</code> (“a man on the bed in the apartment”, two ways). State 11 is reachable only by NP from state 6. The other 12 rows match.',
+why:'Contradicts the paper’s own table and Fig. 2.4. Harmless to the argument, but a careful reader will stall on it.',conf:'High.'},
+{id:'F08',v:'M',s:'Presentation',p:'P1, P2',w:'P1 Fig. 5; P2 Fig. 2.5',t:'The graph-structured stack figure has a wrong state label, a wrong edge label, and two connections the table forbids',fix:'Relabel vertex “6” as 12; relabel the “*v” edge as NP and its target as 12; redraw the two edges that enter vertex 11',
+img:'FIG25',W:1200,H:1000,marks:[{b:[912,724,92,92],n:1},{b:[598,480,150,84],n:2},{c:[707,633,34],n:3}],cap:'<b>1</b> The vertex reached by two NP edges from 7 is labelled 6; it must be 12. <b>2</b> An edge labelled *v leads to an unlabelled vertex feeding *p(<i>in</i>); by the table it is NP into state 12. <b>3</b> The bottom S–1 path and the lower NP edge appear to attach to vertex 11; by the table they belong at *p(<i>on</i>) and at vertex 6 respectively.',
+says:'A snapshot of the graph-structured stack after shifting <i>with</i>, cited as showing “one 5-way local ambiguity and two 2-way local ambiguities”.',
+check:'The ambiguity counts are right (5 S edges into state 1; 2 S edges into the middle state 1; 2 NP edges from 7). The labels and connections marked do not match the reference stack.',
+why:'Readers use this figure to learn the data structure, so wrong labels teach the wrong structure.',conf:'High for 1 and 2. Medium for 3, because lines cross in the scan.'},
+{id:'F09',v:'M',s:'Presentation',p:'P1, P2',w:'P1 Fig. 18; P2 p. 38 (frame 29)',t:'The accept frame labels the final state “8”; it must be 1',fix:'Relabel to 1',
+img:'P29',W:1200,H:200,marks:[{b:[418,0,80,94],n:1}],cap:'<b>1</b> The state after S node 25 reads “8” with [acc]. goto(0, S) = 1, and only state 1 accepts on $.',
+says:'After <code>re1</code>, node 25 = S(1 24) is pushed and the next action is accept.',
+check:'The reference run gives state 1. The final frame (30) correctly shows <code>0 —25— 1 [acc]</code>.',why:'A copy-over from the previous frame. Cosmetic.',conf:'Medium-high (scan).'},
+{id:'F10',v:'M',s:'Presentation',p:'P1, P2',w:'P1 Figs. 6–7; P2 Figs. 3.1–3.2; P2 §4',t:'The forest figures are drawn for “…in the apt…” but the text says “…in the park…”',fix:'Relabel the leaves “park”, and make P2 §4’s introduction say “park”',
+img:'FIG31',W:2320,H:1160,marks:[{b:[742,876,100,56],n:1},{b:[1858,876,100,56],n:2}],cap:'<b>1, 2</b> Leaf labels read “the apt” in both forest figures.',
+says:'“the parse forest for the sentence I saw a man in the park with a telescope should be represented as in Figure 3.1.” P2 §4 introduces the first example as “I saw a man in the apartment with a telescope”; §4.1 then traces “…in the park…”.',
+check:'The structure of both figures is correct for the sentence: 5 S roots unpacked, and 3 packed nodes with 3, 2 and 2 subnodes. Only the word differs.',why:'Inconsistent example sentence across text and figures.',conf:'High.'},
+{id:'F11',v:'M',s:'Presentation',p:'P2',w:'P2 p. 40 (frame T09)',t:'A frame shows node 10 on the stack but leaves it out of the forest listing',fix:'Add “10 [S (5 8)]” to that frame’s listing',
+img:'T09',W:2180,H:400,marks:[{b:[1150,214,72,78],n:1},{d:[1690,370,360,28],n:2}],cap:'<b>1</b> Node 10 is on the stack. <b>2</b> The listing stops at 9; node 10 first appears one frame later.',
+says:'“After executing ‘reduce 1’ in both ways, we have…”',check:'Both reductions create nodes: S(4 8) = 9 and S(5 8) = 10. The stack is right; the listing is one entry short.',why:'Cosmetic.',conf:'High.'},
+{id:'F12',v:'N',s:'Presentation',p:'P1, P2',w:'P1 §3.1; P2 §2.1–2.2',t:'“parse the rest of the sentence ‘the telescope’ 14 times”: the rest is “a telescope”',fix:'“a telescope”',says:'The 14 processes “will parse the rest of the sentence ‘the telescope’ 14 times in exactly the same way.”',check:'The sentence ends “…with a telescope”.',why:'Wording only.',conf:'High.'},
+{id:'F13',v:'N',s:'Presentation',p:'P1, P2',w:'P1 §4.2; P2 §3.2',t:'“N-way” counts trees in one sentence and subnodes in the next',fix:'Say which: “a node packing 5 trees (3 subnodes)”',says:'Fig. 2.5 shows “one 5-way local ambiguity”. Fig. 3.2 has “one with three subnodes and two with two subnodes”.',check:'The 5-way ambiguity is 5 S symbol vertices in an unpacked stack. With packing, as the algorithm actually works, it is one packed node with 3 subnodes. Both statements are true, but they count different things side by side.',why:'Readers may expect a 5-subnode packed node.',conf:'High.'},
+{id:'F14',v:'M',s:'Presentation',p:'P1, P2',w:'P1 ref. [9]; P2 reference list',t:'Earley 1970 cited as CACM 6(8):94–102',fix:'Communications of the ACM 13(2):94–102, February 1970',says:'“Communication[s] of ACM 6(8):94–102, February, 1970”.',check:'The ACM record and the article’s running header give Volume 13, Number 2, February 1970.',why:'Points readers to the wrong volume.',conf:'High.'},
+{id:'F15',v:'M',s:'Presentation',p:'P1',w:'P1 ref. [13]',t:'Pratt’s LINGOL paper cited with pages 327–381',fix:'pp. 422–427',says:'“In Proc. of 4th IJCAI, pages pp.327-381. August, 1975.”',check:'The IJCAI 1975 proceedings list “LINGOL – A Progress Report” at pp. 422–427.',why:'Wrong locator.',conf:'High.'},
+{id:'F16',v:'M',s:'Presentation',p:'P2',w:'P2 §6.3',t:'“Tomita and Carbonell (1986)” is cited but missing from the reference list',fix:'Add Tomita, M. and Carbonell, J.G. 1986, “Another Stride Towards Knowledge-Based Machine Translation”, COLING-86, pp. 633–638',says:'Semantic grammars generated from domain semantics plus a syntactic grammar are “discussed further in Tomita and Carbonell (1986)”.',check:'The list holds only Carbonell &amp; Tomita 1986, a different work. The COLING-86 paper by Tomita &amp; Carbonell matches the attributed content: syntactic and semantic knowledge bases precompiled into one.',why:'An unresolvable citation as printed.',conf:'High that it is missing. Likely identity of the intended work.'},
+{id:'F17',v:'M',s:'Presentation',p:'P2',w:'P2 §3.2; §8',t:'In-text “Tomita 1986” is ambiguous; the list has 1986a and 1986b',fix:'§3.2 → 1986a; §8 → 1986b',says:'“the author (Tomita 1986) suggested…”, and “…speech input (Tomita 1986)”.',check:'The context fixes which is meant: disambiguation by asking, and word-lattice parsing.',why:'Minor.',conf:'High.'},
+{id:'F18',v:'N',s:'Presentation',p:'P2',w:'P2 reference list',t:'Carbonell & Tomita “1986” appeared in 1987',fix:'1987, in Nirenburg (ed.), pp. 68–89',says:'“Carbonell, J.G. and Tomita, M. 1986 Knowledge-Based Machine Translation, the CMU Approach.”',check:'The book’s table of contents lists the chapter at p. 68, in a 1987 Cambridge University Press volume of revised TMI-1985 papers. “1986” may reflect an in-press date.',why:'Locator only.',conf:'High.'},
+{id:'F19',v:'M',s:'Presentation',p:'P2',w:'P2 reference list',t:'LFG chapter listed as “Bresnan, J. and Kaplan, R.”',fix:'Kaplan, R.M. and Bresnan, J. (1982)',says:'“Bresnan, J. and Kaplan, R. 1982 Lexical-Functional Grammar…”',check:'The chapter is by Ronald M. Kaplan and Joan Bresnan, in Bresnan (ed.), pp. 173–281.',why:'Author order.',conf:'High.'},
+{id:'F20',v:'U',s:'Supporting',p:'P1',w:'P1 §1',t:'“…as Earley admitted in his thesis” that general algorithms’ constant factors are too large for compilers',fix:'Give the page reference',says:'General algorithms are not used in compilers “because their constant factors are too large… as Earley admitted in his thesis [8].”',check:'The thesis was not accessible. The 1970 CACM paper says restricted algorithms “tend to be much more efficient”, which is related but not the same statement.',why:'Unverified attribution.',conf:'n/a'},
+{id:'F21',v:'U',s:'Supporting',p:'P2',w:'P2 §8',t:'Performance of the Symbolics parser (1–3 s CPU, 800 rules) and the commercial parser',fix:'Report the data',says:'“The parser takes about 1–3 seconds CPU time per sentence on a Symbolics 3600 with about 800 grammar rules; its response time… less than a second.”',check:'No data or method is given.',why:'Cannot be checked.',conf:'n/a'}
+];
+const pos=(x,y,W,H)=>`left:${x/W*100}%;top:${y/H*100}%`;
+const figHTML=f=>{
+ if(!f.img)return '';
+ let marks='',svg='';
+ for(const m of f.marks){
+  if(m.b||m.d){const r=m.b||m.d;marks+=`<div class="mk${m.d?' d':''}" style="${pos(r[0],r[1],f.W,f.H)};width:${r[2]/f.W*100}%;height:${r[3]/f.H*100}%"></div>`;if(m.n)marks+=`<div class="pin" style="${pos(r[0],r[1],f.W,f.H)}">${m.n}</div>`}
+  if(m.c){const[cx,cy,r]=m.c;marks+=`<div class="mk d" style="left:${(cx-r)/f.W*100}%;top:${(cy-r)/f.H*100}%;width:${2*r/f.W*100}%;height:${2*r/f.H*100}%;border-radius:50%"></div><div class="pin" style="${pos(cx-r,cy-r,f.W,f.H)}">${m.n}</div>`}
+  if(m.l)svg+=`<line x1="${m.l[0]}" y1="${m.l[1]}" x2="${m.l[2]}" y2="${m.l[3]}" stroke="#d0021b" stroke-width="3" stroke-dasharray="10 7" vector-effect="non-scaling-stroke"/>`;
+  if(m.a)svg+=`<line x1="${m.a[0]}" y1="${m.a[1]}" x2="${m.a[2]}" y2="${m.a[3]}" stroke="#d0021b" stroke-width="3.5" marker-end="url(#ah)" vector-effect="non-scaling-stroke"/>`;
+ }
+ const s=svg?`<svg viewBox="0 0 ${f.W} ${f.H}" preserveAspectRatio="none"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d0021b"/></marker></defs>${svg}</svg>`:'';
+ return `<div><div class="paper figbox"><img src="img/${f.img}.png" alt="Printed figure for ${f.id}" loading="lazy"><div class="ov">${s}${marks}</div></div><div class="cap">${f.cap}</div></div>`;
+};
+document.getElementById('findList').innerHTML=F.map(f=>`<article class="find" id="${f.id}"><div class="head"><span style="font-weight:700">${f.id}</span>${badge(f.v)}<h3>${f.t}</h3><span class="tag">${f.s} · ${f.p} · ${f.w}</span></div>${figHTML(f)}<dl style="${f.img?'':'grid-column:1/-1;max-width:78ch'}"><div><dt>What the paper says</dt><dd>${f.says}</dd></div><div><dt>What the check found</dt><dd>${f.check}</dd></div><div><dt>Why it matters</dt><dd>${f.why}</dd></div><div><dt>Suggested erratum</dt><dd>${f.fix}</dd></div><div><dt>Confidence</dt><dd>${f.conf}</dd></div></dl></article>`).join('');
+document.getElementById('regRows').innerHTML=F.map(f=>`<tr><td><a href="#${f.id}">${f.id}</a></td><td>${badge(f.v)}</td><td>${f.s}</td><td style="white-space:nowrap">${f.p}</td><td>${f.w}</td><td>${f.t}</td><td>${f.fix}</td></tr>`).join('');
+
+/* strips */
+const order='XDOMNU';
+const strip=(name,sub,key)=>{const fs=F.filter(f=>f.p.includes(key)).sort((a,b)=>order.indexOf(a.v)-order.indexOf(b.v));return `<div class="strip"><div class="name">${name}<span>${sub}</span></div><div class="ticks">${fs.map(f=>`<a class="tick ${V[f.v][1]}" href="#${f.id}" title="${esc(V[f.v][0]+': '+f.t)}">${f.id}</a>`).join('')}</div></div>`};
+document.getElementById('strips').innerHTML=strip('Paper 1, 1985','IJCAI-85 · 11 findings','P1')+strip('Paper 2, 1987','Computational Linguistics · 18 findings','P2');
+document.getElementById('legend').innerHTML=['X','D','O','M','N','U'].map(c=>`<span><i class="${V[c][1]}"></i>${V[c][0]}</span>`).join('')+'<span>Findings that apply to both papers appear on both strips.</span>';
+
+/* steps */
+const step=(r)=>`<div class="step${'MODX'.includes(r[3])?' bad':''}"><div class="n">${r[0]}</div><div class="paper"><img src="img/${r[1]}.png" alt="Printed frame ${r[0]}" loading="lazy"></div><div class="t">${r[2]}</div><div class="vv">${badge(r[3])}${r[4]?`<div style="font-size:13px;margin-top:4px"><a href="#${r[4]}">${r[4]}</a></div>`:''}</div></div>`;
+const tally=(rows,id)=>{const c={};rows.forEach(r=>c[r[3]]=(c[r[3]]||0)+1);document.getElementById(id).innerHTML=`<span>${rows.length} items checked:</span>`+Object.keys(c).map(k=>`${badge(k)} <span>× ${c[k]}</span>`).join(' ')};
+const pp=t=>`<p class="pp">Paper: ${t}</p>`;
+const ex1=[
+['1','P01',pp('“the stack contains only one vertex labeled 0… the next action ‘shift 4’ is determined.”')+'<p>Row 0, column *n = sh4.</p>','C'],
+['2','P02',pp('a leaf node [*n ‘I’] is created and a pointer pushed; “reduce 3” is next.')+'<p>Leaf 0 is pushed into state 4. Row 4 on *v gives re3.</p>','C'],
+['3','P03',pp('pops vertex 4 and pointer 0, creates NP node 1, pushes it; “shift 7”.')+'<p>NP(0) = node 1. goto(0, NP) = 2. Row 2 on *v gives sh7.</p>','C'],
+['4','P04',pp('“After executing ‘shift 7’…”')+'<p>Leaf 2 [*v ‘saw’] into state 7. Row 7 on *det gives sh3.</p>','C'],
+['5','P05',pp('“After executing ‘shift 3’…”')+'<p>Leaf 3 [*det ‘a’] into state 3. Row 3 on *n gives sh10.</p>','C'],
+['6','P06',pp('“After executing ‘shift 10’…”; next is “reduce 4”.')+'<p>Leaf 4 [*n ‘man’] into state 10. Row 10 on *prep gives re4.</p>','C'],
+['7','P07',pp('pops 3 and 4, creates NP node 5; “we encounter a multiple entry, ‘reduce 7’ and ‘shift 6’”.')+'<p>NP(3 4) = 5. goto(7, NP) = 12. Row 12 on *prep gives re7 and sh6, the conflict.</p>','C'],
+['8','P08',pp('after re7, vertex 12 stays “active”; two active vertices, 12 and 8; “reduce 1” goes with 8.')+'<p>VP(2 5) = 6. goto(2, VP) = 8. Vertex 12 keeps its pending sh6. Row 8 on *prep gives re1.</p>','C'],
+['9','P09',pp('“reduce 1” on vertex 8; then “shift 6”.')+'<p>S(1 6) = 7. goto(0, S) = 1. Row 1 on *prep gives sh6.</p>','C'],
+['10','P10',pp('“two ‘shift 6’s… creates only one new leaf node… combines vertices”.')+'<p>One leaf, 8 [*prep ‘in’], and a single state-6 vertex with two predecessors (12 and 1). Row 6 on *det gives sh3.</p>','C'],
+['11','P11',pp('the next 20 frames are given without commentary (“After about 20 steps”). 20 frames are printed.')+'<p>Leaf 9 [*det ‘the’] into state 3, then sh10.</p>','C'],
+['12','P12','<p>Leaf 10 [*n ‘park’] into state 10. The lookahead is *prep, so re4.</p>','C'],
+['13','P13','<p>NP(9 10) = 11. goto(6, NP) = 11. Row 11 on *prep gives re6 and sh6.</p>','C'],
+['14','P14','<p>One node, PP(8 11) = 12, sits on two paths (sub-tree sharing). Via 12 it goes to state 9 [re5]; via 1 to state 5 [re2].</p>','C'],
+['15','P15','<p>NP(5 12) = 13, from vertex 7 into state 12 [sh6, re7].</p>','C'],
+['16','P16','<p>VP(2 13) = 14 into state 8 [re1].</p>','C'],
+['17','P17','<p>S(1 14) = 15 into state 1 [sh6].</p>','C'],
+['18','P18','<p>S(7 12) has the same end vertices as node 15, so it is packed into 15 with no new node. Vertex 5 is retired. This is local ambiguity packing, shown correctly.</p>','C'],
+['19','P19','<p>One leaf, 16 [*prep ‘with’], and one state-6 vertex with three predecessors (11, 12 and 1).</p>','C'],
+['20','P20','<p>Leaf 17 [*det ‘a’] into state 3 [sh10].</p>','C'],
+['21','P21','<p>Leaf 18 [*n ‘telescope’] into state 10. The lookahead is $, so re4. The listing abbreviates the word as ‘scope’.</p>','C'],
+['22','P22','<p>NP(17 18) = 19. goto(6, NP) = 11 [re6].</p>','C'],
+['23','P23','<p>One node, PP(16 19) = 20, on three paths. Via 11 and 12 it reaches one state-9 vertex [re5]; via 1, state 5 [re2].</p>','C'],
+['24','P24','<p>The first re5 path gives NP(11 20) = 21, from the state-6 vertex after <i>in</i> into the existing state-11 vertex. re6 then runs on the new edge only. The second re5 path is still pending.</p>','C'],
+['25','P25','<p>The second re5 path gives NP(13 20) = 22, from 7 into state 12 [re7].</p>','C'],
+['26','P26','<p>PP(8 21) = 23 on two paths: via 12 to state 9 [re5]; via 1 to state 5, which now has two incoming edges [re2].</p>','C'],
+['27','P27','<p>re5 on PP 23 gives NP(5 23) on the same edge (7 to 12) as node 22, so it is packed into 22. The frame correctly shows no new node. The final listing drops this alternative (F01).</p>','C'],
+['28','P28','<p>VP(2 22) = 24 into state 8 [re1].</p>','C'],
+['29','P29','<p>S(1 24) = 25, with goto(0, S) = 1 [acc]. The state label prints as “8”, copied from frame 28. State 8 has no accept on $.</p>','M','F09'],
+['30','P30','<p>re2 runs from state 5 along two paths, S(15 20) and S(7 23). Both pack into 25, giving <code>0 —25— 1 [acc]</code>. The frame is correct; the listing below is not.</p>','C'],
+['Listing','PFOREST2',pp('“The final parse forest is…” (26 nodes).')+'<p>24 of 26 entries match the reference. Node 22 is missing (5 23), and node 25 shows (15 22) where it should show (15 20). As printed, it encodes 2 of the 5 parses.</p>','D','F01']];
+const ex2=[
+['1','T01',pp('“that, which can be categorized as *that, *det or *n… all of these categories are legal… ‘shift 3’, ‘shift 4’, and ‘shift 5’.”')+'<p>Row 0: *that gives sh3, *n sh4, *det sh5.</p>','C'],
+['2','T02',pp('three leaf nodes; that-as-noun is discarded at the next word.')+'<p>Leaves 0, 1 and 2. On *n (<i>information</i>): state 3 gives sh4, state 4 gives error, state 5 gives sh9.</p>','C'],
+['3','T03',pp('“only one leaf node has been created… both shift actions regarded the word as… noun”.')+'<p>Leaf 3 is shared. State 4 on *be gives re3; state 9 on *be gives re2.</p>','C'],
+['4','T04',pp('“reduce 3 is arbitrarily chosen”.')+'<p>NP(3) = 4 from vertex 3. goto(3, NP) = 2 [sh6].</p>','C'],
+['5','T05',pp('“After executing ‘reduce 2’…”')+'<p>NP(2 3) = 5 from vertex 0. goto(0, NP) = 2, merged with the existing state-2 vertex, which now has two predecessors.</p>','C'],
+['6','T06','<p>Leaf 6 [*be ‘is’] into state 6 [sh10].</p>','C'],
+['7','T07','<p>Leaf 7 [*adj ‘important’] into state 10. Row 10 on *be gives re5.</p>','C'],
+['8','T08','<p>VP(6 7) = 8. goto(2, VP) = 7 [re1].</p>','C'],
+['9','T09',pp('“there are two ways to execute ‘reduce 1’”.')+'<p>S(4 8) = 9 from vertex 3 into state 8 [re4]. S(5 8) = 10 from vertex 0 into state 1, where *be gives error. The stack is right; the listing omits node 10.</p>','M','F11'],
+['10','T10',pp('“An error action is finally found for the possibility, that as a determiner.”')+'<p>NP(0 9) = 11 into state 2 [sh6]. The determiner reading dies, as stated.</p>','C'],
+['11','T11',pp('accepts, returns 15; “The forest consists of only one tree”.')+'<p>Leaves 12 and 13, then VP(12 13) = 14 and S(11 14) = 15 [acc]. Exactly one tree is reachable from 15.</p>','C']];
+const ex3=[
+['1','U01',pp('“At the very beginning…” shift 4.')+'<p>Row 0 on *n gives sh4.</p>','C'],
+['2','U02',pp('“On row 4… only one kind of action, ‘reduce 3’.”')+'<p>Row 4 has re3 on *v and *prep, and nothing on *det or *n. Of the unknown word’s four categories, only re3 applies.</p>','C'],
+['3','U03',pp('“On row 2… two kinds of actions, ‘shift 6’ and ‘shift 7’… a preposition or a verb.”')+'<p>Row 2: *v gives sh7, *prep gives sh6.</p>','C'],
+['4','U04','<p>Leaves 2 [*prep ‘*’] and 3 [*v ‘*’], in states 6 and 7. Both give sh3 on *det.</p>','C'],
+['5','U05',pp('“After executing ‘shift 3’ twice…”')+'<p>One leaf, 4 [*det ‘a’], and one state-3 vertex with two predecessors [sh10].</p>','C'],
+['6','U06',pp('“only one entry on row 3… we can uniquely determine… a noun.”')+'<p>Row 3 has only *n, giving sh10. Leaf 5 [*n ‘*’] [re4].</p>','C'],
+['7','U07','<p>NP(4 5) = 6 is shared: goto(6, NP) = 11 [re6] and goto(7, NP) = 12 [re7].</p>','C'],
+['8','U08',pp('“After executing both ‘reduce 6’ and ‘reduce 7’…”')+'<p>PP(2 6) = 7 into state 9 [re5]. VP(3 6) = 8 into state 8 [re1].</p>','C'],
+['9','U09',pp('“The possibility of the first unknown word being a preposition has now disappeared… returns ‘10’.”')+'<p>NP(1 7) = 9 into state 2, where $ gives error. S(1 8) = 10 into state 1 [acc]. One parse.</p>','C']];
+const exF=[
+['2.2','TABLE22',pp('“LR parsing table with multiple entries” for the grammar of Fig. 2.1 (P1 Fig. 2).')+'<p>The SLR(1) table generated by code is identical up to state numbering. Multiple entries occur exactly at states 11 and 12 under *prep, as the text says.</p>','C'],
+['2.3','FIG23',pp('“Stack list: after shifting with”. The sentence is 14-way ambiguous, so 14 stacks.')+'<p>The reference simulation gives 14 stacks; 12 match exactly. Rows 13–14 print state 11 after “7 NP” where the table gives 12.</p>','M','F07'],
+['2.4','FIG24',pp('“A tree-structured stack”.')+'<p>14 bottoms and a single top state 6. Every root-to-leaf path is one of the 14 reference stacks. The paper never states the exact merging rule for internal vertices; the drawing is consistent with merging on common suffixes.</p>','C'],
+['2.5','FIG25',pp('“A graph-structured stack”, with one 5-way and two 2-way local ambiguities.')+'<p>The ambiguity counts are correct for an unpacked stack. One state label, one edge label and two connections disagree with the table.</p>','M','F08'],
+['3.1–3.2','FIG31',pp('unpacked and packed shared forests for the example sentence.')+'<p>5 S roots, and 3 packed nodes with 3, 2 and 2 subnodes, all match the reference. The leaves read “apt”, not “park”.</p>','M','F10'],
+['5.1–5.2','FIG51_52',pp('parsing time grows with length; Tomita is “about 5 to 10 times faster” than Earley.')+'<p>Time rises with length, which contradicts §8 (F04). Most ratios plotted fall between about 5.5 and 12, with outliers at 15 and 25 for 1–2-word sentences, so “5 to 10” is a fair summary with a slightly high upper tail.</p>','N','F04'],
+['5.3–5.4','FIG53_54',pp('the ratio rises with grammar size; forest size is “almost O(log n)”.')+'<p>Fig. 5.3 is correct and shows four grammar sizes, which matches P1’s “four sample English grammars”. Fig. 5.4 curves upward on a log axis, so growth is faster than O(log n).</p>','O','F05'],
+['5.5','FIG55',pp('“Parsing time and ambiguity”.')+'<p>The y-axis is stack size (vertices), not time.</p>','D','F03']];
+document.getElementById('steps1').innerHTML=ex1.map(step).join('');tally(ex1,'tally1');
+document.getElementById('steps2').innerHTML=ex2.map(step).join('');tally(ex2,'tally2');
+document.getElementById('steps3').innerHTML=ex3.map(step).join('');tally(ex3,'tally3');
+document.getElementById('stepsF').innerHTML=exF.map(step).join('');
+
+/* claims */
+const c1=[
+['Abstract; §1','Handles arbitrary non-cyclic CFGs (context-free grammars), including ambiguous ones','C','Consistent with the algorithm, and with §6.1’s own limits'],
+['Abstract; §6.1','More efficient than any existing algorithm, including CYK and Earley','O','F06'],
+['§2, Figs. 1–2','Table has two multiple entries, at states 11 and 12 under *prep','C','Regenerated table'],
+['§3.1','The sentence produces 14 stacks; some look identical but differ internally','C','Simulation: stacks 6, 7 and 12 are identical sequences'],
+['§3.3','With a graph-structured stack, no part of the input is parsed twice the same way','C','Argument sound; the reference run never repeats a reduction on the same path'],
+['§4.2, Fig. 5','One 5-way and two 2-way local ambiguities','N','F13 (counting basis); figure labels F08'],
+['§5, Figs. 8–19','Trace of the example sentence','C','Frames correct except F09; final listing F01'],
+['§6','Valiant: O(n<sup>2.81</sup>) by reduction to Boolean matrix multiplication','C','Valiant 1975; Fischer &amp; Meyer 1971'],
+['§6','Graham et al. showed CYK “almost” identical to Earley','C','Graham, Harrison &amp; Ruzzo 1980 abstract'],
+['§6.1','Cannot handle cyclic or infinitely ambiguous grammars; never terminates on them','C','Follows from the reduce loop on S → S'],
+['§6.1, note 4','Infinitely ambiguous and cyclic grammars are equivalent','N','True for reduced grammars (no useless symbols). The paper does not say so.'],
+['§6.2','O(n<sup>5</sup>) forest space for the Fig. 20 grammar','U','Asserted without derivation; see Phase 2 leads'],
+['§6.3, Figs. 23–28','Earley’s representation over-represents: 4 trees encoded for “xxx” (2 correct)','C','Counted: 4 encoded, 2 correct'],
+['§6.3','For “xxxx”: 36 trees encoded, 31 wrong, 5 correct','C','Counted: 36 and 5'],
+['§6.3, Fig. 29','The two wrong trees for “xxx”','C','Their yields have 4 and 2 leaves, which is impossible for a 3-word input, as the defect predicts'],
+['§7','5–10× faster than Earley (thesis)','N','Supported by P2 Fig. 5.2, with a slightly high upper tail'],
+['§1','Earley admitted constant factors are too large for compilers','U','F20']];
+const c2=[
+['Abstract; §1','Handles arbitrary CFGs','O','F02 (contradicts P1)'],
+['Abstract; §5','5–10× faster than Earley','N','Fig. 5.2: mostly 5.5–12'],
+['§2','Meaning of the conflict: reduce if the PP does not modify the NP, shift if it does','C','Matches the table and grammar'],
+['§2.1','The sixth stack is “I saw a man on the bed” as S plus “the apartment” as NP; stacks 6 and 7 are identical because that S forms two ways','C','Simulation'],
+['§2.3','The graph-structured stack is like a chart; the algorithm can be read as LR-guided chart parsing','C','Interpretive, and consistent'],
+['§3','Ambiguity may grow exponentially (Church &amp; Patil)','C','Catalan growth, Church &amp; Patil 1982'],
+['§3','Earley (1970) already adopted sharing and packing, implicitly or explicitly','N','Earley 1970 says the parser stores parse trees in n<sup>3</sup> space, implying sharing. Packing is not named. Compare P1 §6.3.'],
+['§3.2','Fig. 3.2 has three packed nodes (3, 2, 2 subnodes)','C','Reference forest'],
+['§4.2–4.3','Multi-part-of-speech and unknown words need no special mechanism','C','Both traces verified'],
+['§5','220 rules, 40 sentences; ratio rises with grammar size','C','Fig. 5.3 shows four grammar sizes'],
+['§5','Forest size “almost O(log n)” in the number of parses','O','F05'],
+['§5','A million-parse sentence parses in reasonable time','D','F03'],
+['§6.2','Unpacking will rarely be needed for PP attachment and conjunction','N','Labelled by the author as an expectation; no data given'],
+['§6.3, Figs. 6.1–6.2','Compiled Lisp implements the LFG-like rule','C','Each of the 7 equations maps to one operation; *OR* becomes APPEND of two branches'],
+['§7, Fig. 7.1','On-line parsing, and “unparsing” by storing stack and forest pointers','C','Consistent with the left-to-right design'],
+['§8','Speed largely unaffected by length or grammar size, “as discussed in section 5”','X','F04'],
+['§8','1–3 s CPU on a Symbolics 3600 with about 800 rules','U','F21']];
+const crow=r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${badge(r[2])}</td><td>${r[3]}</td></tr>`;
+document.getElementById('c1').innerHTML=c1.map(crow).join('');
+document.getElementById('c2').innerHTML=c2.map(crow).join('');
+
+/* cross */
+const xr=[
+['Grammar class','“arbitrary non-cyclic context-free grammars”; never terminates on cyclic ones','“arbitrary context-free grammars”','<b>Contradiction</b> (F02)'],
+['Efficiency claim','More efficient than any existing algorithm','5–10× faster than Earley, measured','Narrowed. P2 is the defensible version.'],
+['Earley’s forest','Defective; cannot be used for natural-language all-path parsing (whole §6.3)','Section removed; Earley (1970) credited with having adopted sharing and packing','Withdrawn without explanation. Not a strict contradiction, since a representation can share and still be defective, but a reader of both is left without the author’s current view.'],
+['Novelty of the representation','No existing system adopted both techniques at once','Claim dropped','Withdrawn without explanation'],
+['Ambiguity growth','“grows exponentially”','“may grow exponentially” (Church &amp; Patil)','Clarified, with a source'],
+['Experiments','4 grammars, about 50 sentences (thesis)','220 rules, 40 sentences; 4 grammar sizes in Fig. 5.3','Consistent; P2 reports a subset'],
+['Worked example and figures','Figs. 1–19','Figs. 2.1–3.2 and §4.1, reprinted','Identical. Errors F01, F07, F08, F09 and F10 carried over uncorrected.'],
+['New in P2','—','Multi-part-of-speech and unknown-word traces; augmentation; LFG compiler; on-line parsing; empirical section','Extension. Traces verified; empirical claims F03–F05.'],
+['Polynomial time','Asserted','Asserted','Consistent; neither proves it (Phase 2)']];
+document.getElementById('xRows').innerHTML=xr.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* references */
+const r1=[
+['[1] Aho &amp; Ullman 1972','Parsing algorithm classes; “item”','Not checked','Not checked','K'],
+['[2] Aho &amp; Johnson 1974','LR parsing','<i>Computing Surveys</i> 6(2):99–124 confirmed','LR parsing exposition, as cited','C'],
+['[3] Aho &amp; Ullman 1977','LR table construction, ch. 6','Not checked','Not checked','K'],
+['[4] Bouckaert, Pirotte &amp; Snelling 1975','Earley extended with LL/LR-style tests','<i>Inf. Sci.</i> 8(1):1–26 confirmed. Title varies between indexes (“…grammars” or “…parsers”), unresolved.','Consistent with the authors’ 1973 summary of LR(k)/LL(t) look-ahead tests','C'],
+['[5] Cocke &amp; Schwartz 1970','Nodal span','Not checked','Not checked','K'],
+['[6] DeRemer 1969','LR table construction','Not checked','Not checked','K'],
+['[7] DeRemer 1971','SLR','Not checked','Not checked','K'],
+['[8] Earley 1968 (thesis)','Constant factors; O(n<sup>3</sup>) forest','Exists (cited in Graham et al. 1980)','Constant-factor admission not verified (F20). n<sup>3</sup> forest consistent with Earley 1970.','U'],
+['[9] Earley 1970','O(n<sup>3</sup>) general algorithm','Volume and issue wrong (F14)','Correct','M'],
+['[10] Fischer &amp; Meyer 1971','Boolean matrix multiplication and transitive closure','SWAT 1971, pp. 129–131 confirmed','Correct','C'],
+['[11] Graham &amp; Harrison 1976','General CF parsing','<i>Advances in Computers</i> 14, pp. 77–185 confirmed','Correct','C'],
+['[12] Graham, Harrison &amp; Ruzzo 1980','CYK “almost” identical to Earley','TOPLAS 2(3):415–462 confirmed','Matches the abstract’s wording','C'],
+['[13] Pratt 1975','LINGOL resembles Earley','Pages wrong (F15)','Not checked','M'],
+['[14] Sheil 1976','Well-formed substring tables','Not checked','Not checked','K'],
+['[15] Tomita 1984 (COLING)','Primitive version','Not checked','Not checked','K'],
+['[16] Tomita 1984 (TR)','Graph-structured stack','Not checked','Not checked','K'],
+['[17] Tomita 1985 (thesis)','Extensions','May 1985 confirmed (CMU record)','The record’s abstract matches (Earley defect, shared packed forest)','C'],
+['[18] Valiant 1975','O(n<sup>2.81</sup>)','<i>JCSS</i> 10(2):308–315 confirmed','Correct','C'],
+['[19] Younger 1967','CYK','Title, journal and year confirmed','Correct','C']];
+const r2=[
+['Aho &amp; Johnson 1974','LR parsing','Confirmed','As cited','C'],
+['Aho &amp; Ullman 1972, 1977','LR theory; ch. 6','Not checked','Not checked','K'],
+['Bresnan &amp; Kaplan 1982','LFG','Author order wrong (F19); pp. 173–281 confirmed','Correct','M'],
+['Carbonell &amp; Tomita 1986','CMU machine translation project','Year is 1987 (F18)','Correct','N'],
+['Church &amp; Patil 1982','Exponential ambiguity','MIT/LCS/TM-216, April 1982 confirmed','Catalan-number ambiguity, as cited','C'],
+['DeRemer 1969, 1971','LR tables','Not checked','Not checked','K'],
+['Earley 1970','Algorithm; sharing and packing','Volume and issue wrong (F14)','Sharing implied (n<sup>3</sup> tree storage); packing not named','M'],
+['Hayes et al. 1986','Speech parsing project','COLING-86 confirmed','Correct','C'],
+['Kay 1984','Functional grammar','COLING-84, pp. 75–78 confirmed','Correct','C'],
+['Pereira 1985','Structure sharing for dags','ACL-85, pp. 137–144 confirmed','Structure-sharing representation for unification grammars, as cited','C'],
+['Shieber 1983','Multiply defined LR entries in natural language','ACL-83, pp. 113–118 confirmed','Shift-reduce disambiguation of conflicts, consistent','C'],
+['Shieber 1984','PATR-II','COLING-84, pp. 362–366 confirmed','Correct','C'],
+['Shieber 1985','Functional grammar formalisms','Not checked','Not checked','K'],
+['Tennant et al. 1983','NLMenu on-line parsing','ACL-83, pp. 151–158 confirmed','Menu-based NL interface, as cited','C'],
+['Tomita 1984, 1985','Earlier work','Not checked','Not checked','K'],
+['Tomita 1986a, 1986b','Disambiguation; speech','Not checked','In-text citations ambiguous (F17)','M'],
+['Winograd 1983; Woods 1970','Active chart; ATN','Not checked','Not checked','K'],
+['(missing) Tomita &amp; Carbonell 1986','Semantic grammar generation','Not in list (F16)','COLING-86, pp. 633–638 matches the content','M']];
+const rrow=r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${badge(r[4])}</td></tr>`;
+document.getElementById('r1').innerHTML=r1.map(rrow).join('');
+document.getElementById('r2').innerHTML=r2.map(rrow).join('');
+}
+</script>
+</body>
+</html>
