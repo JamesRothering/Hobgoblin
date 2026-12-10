@@ -1,0 +1,43 @@
+{
+ "_doc": "Human transcriptions of figures, as printed.",
+ "stack_list": {
+  "id": "FIG23", "where": "P2 Fig. 2.3; P1 Fig. 3", "sentence": "bed", "after_word": "with",
+  "rows": [
+   "0 S 1 *p 6", "0 S 1 *p 6", "0 S 1 *p 6", "0 S 1 *p 6", "0 S 1 *p 6",
+   "0 S 1 *p 6 NP 11 *p 6", "0 S 1 *p 6 NP 11 *p 6",
+   "0 NP 2 *v 7 NP 12 *p 6 NP 11 *p 6",
+   "0 NP 2 *v 7 NP 12 *p 6 NP 11 *p 6 NP 11 *p 6",
+   "0 S 1 *p 6 NP 11 *p 6 NP 11 *p 6",
+   "0 NP 2 *v 7 NP 12 *p 6 NP 11 *p 6",
+   "0 S 1 *p 6 NP 11 *p 6",
+   "0 NP 2 *v 7 NP 11 *p 6", "0 NP 2 *v 7 NP 11 *p 6"
+  ],
+  "abbrev": {"*p": "*prep", "*v": "*v"}
+ },
+ "gss": {
+  "id": "FIG25", "where": "P2 Fig. 2.5; P1 Fig. 5",
+  "claim": {"text": "one 5-way local ambiguity and two 2-way local ambiguities", "packed_tree_counts": [5, 2, 2]},
+  "edges_doubtful": [
+   {"left_state": 7, "symbol": "NP", "right_state": 6, "count": 2, "confidence": "high", "note": "two NP edges from 7 into a vertex labelled 6"},
+   {"left_state": 2, "symbol": "*v", "right_state": null, "count": 1, "confidence": "high", "note": "edge labelled *v into an unlabelled vertex that feeds *p(in)"},
+   {"left_state": 1, "symbol": null, "right_state": 11, "count": 1, "confidence": "medium", "note": "bottom S-1 path drawn into vertex 11 with no symbol vertex"},
+   {"left_state": 11, "symbol": "NP", "right_state": 11, "count": 1, "confidence": "medium", "note": "lower NP edge drawn from vertex 11"}
+  ]
+ },
+ "forest_size": {
+  "id": "FIG53_54", "where": "P2 Fig. 5.4", "claim": "almost O(log n) space, n = number of parses",
+  "schema_note": "noun verb det noun (prep det noun)^k",
+  "points_read_from_figure": [[1, 30], [2, 60], [5, 100], [14, 145], [42, 190], [132, 245], [429, 300], [1430, 365], [4862, 435], [16796, 505], [58786, 580], [208012, 665], [742900, 750]]
+ },
+ "axis_vs_caption": [
+  {"id": "FIG55", "where": "P2 Fig. 5.5", "caption": "Parsing time and ambiguity.", "y_axis": "Size of GS Stack (the number of vertices)", "text_claim": "Figure 5.5 shows the relationship between the parsing time and the ambiguity of a sentence"}
+ ],
+ "remaining_words": [
+  {"where": "P1 sec. 3.1; P2 sec. 2.2", "sentence": "bed", "after_word": "with", "printed": "the telescope"}
+ ],
+ "figure_words": [
+  {"id": "FIG31", "where": "P2 Figs. 3.1-3.2; P1 Figs. 6-7", "sentence": "ex1", "leaf_words_printed": ["I", "saw", "a", "man", "in", "the", "apt", "with", "a", "tel"], "abbreviations_allowed": {"tel": "telescope"}}
+ ],
+ "table_conflicts": {"grammar": "G1", "where": "P1 sec. 2; P2 sec. 2", "claimed": [[11, "*prep"], [12, "*prep"]]},
+ "earley_defect": {"where": "P1 sec. 6.3, Figs. 23-29", "grammar": "S -> S S | x", "claims": [{"n": 3, "correct": 2, "encoded": 4}, {"n": 4, "correct": 5, "encoded": 36}]}
+}
