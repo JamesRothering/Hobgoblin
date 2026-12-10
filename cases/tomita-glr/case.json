@@ -1,0 +1,71 @@
+{
+ "title": "Tomita (1985, 1987): generalized LR parsing",
+ "papers": {
+  "p1": {"cite": "Tomita, M. (1985). An Efficient Context-Free Parsing Algorithm for Natural Languages. Proc. IJCAI-85, pp. 756-763.",
+         "url": "https://ijcai.org/proceedings/1985/149",
+         "sha256": "52254185e61a09399681542222b5f7f80b73212bd34e25c2dbe54448061249fa"},
+  "p2": {"cite": "Tomita, M. (1987). An Efficient Augmented-Context-Free Parsing Algorithm. Computational Linguistics 13(1-2), pp. 31-46.",
+         "url": "https://aclanthology.org/J87-1004/",
+         "sha256": "2f083cbd1499b30fb9ec495e8e832e7f723d5fafaef22965a646bfc23da5ca82"}
+ },
+ "grammars": {
+  "G1": {
+   "where": "P1 Fig. 1-2; P2 Fig. 2.1-2.2",
+   "start": "S",
+   "rules": {"1": ["S", ["NP", "VP"]], "2": ["S", ["S", "PP"]], "3": ["NP", ["*n"]], "4": ["NP", ["*det", "*n"]],
+             "5": ["NP", ["NP", "PP"]], "6": ["PP", ["*prep", "NP"]], "7": ["VP", ["*v", "NP"]]},
+   "printed_table": {
+    "action": {
+     "0": {"*det": ["sh3"], "*n": ["sh4"]},
+     "1": {"*prep": ["sh6"], "$": ["acc"]},
+     "2": {"*v": ["sh7"], "*prep": ["sh6"]},
+     "3": {"*n": ["sh10"]},
+     "4": {"*v": ["re3"], "*prep": ["re3"], "$": ["re3"]},
+     "5": {"*prep": ["re2"], "$": ["re2"]},
+     "6": {"*det": ["sh3"], "*n": ["sh4"]},
+     "7": {"*det": ["sh3"], "*n": ["sh4"]},
+     "8": {"*prep": ["re1"], "$": ["re1"]},
+     "9": {"*v": ["re5"], "*prep": ["re5"], "$": ["re5"]},
+     "10": {"*v": ["re4"], "*prep": ["re4"], "$": ["re4"]},
+     "11": {"*v": ["re6"], "*prep": ["re6", "sh6"], "$": ["re6"]},
+     "12": {"*prep": ["re7", "sh6"], "$": ["re7"]}
+    },
+    "goto": {"0": {"NP": 2, "S": 1}, "1": {"PP": 5}, "2": {"PP": 9, "VP": 8}, "6": {"NP": 11}, "7": {"NP": 12},
+             "11": {"PP": 9}, "12": {"PP": 9}}
+   },
+   "lexicon": {"I": ["*n"], "saw": ["*v"], "a": ["*det"], "the": ["*det"], "man": ["*n"], "park": ["*n"],
+               "telescope": ["*n"], "bed": ["*n"], "apartment": ["*n"], "in": ["*prep"], "with": ["*prep"],
+               "on": ["*prep"], "*": ["*det", "*n", "*v", "*prep"]}
+  },
+  "G2": {
+   "where": "P2 sec. 4.2",
+   "start": "S",
+   "rules": {"1": ["S", ["NP", "VP"]], "2": ["NP", ["*det", "*n"]], "3": ["NP", ["*n"]], "4": ["NP", ["*that", "S"]],
+             "5": ["VP", ["*be", "*adj"]]},
+   "printed_table": {
+    "action": {
+     "0": {"*det": ["sh5"], "*n": ["sh4"], "*that": ["sh3"]},
+     "1": {"$": ["acc"]},
+     "2": {"*be": ["sh6"]},
+     "3": {"*det": ["sh5"], "*n": ["sh4"], "*that": ["sh3"]},
+     "4": {"*be": ["re3"]},
+     "5": {"*n": ["sh9"]},
+     "6": {"*adj": ["sh10"]},
+     "7": {"*be": ["re1"], "$": ["re1"]},
+     "8": {"*be": ["re4"]},
+     "9": {"*be": ["re2"]},
+     "10": {"*be": ["re5"], "$": ["re5"]}
+    },
+    "goto": {"0": {"NP": 2, "S": 1}, "2": {"VP": 7}, "3": {"NP": 2, "S": 8}}
+   },
+   "lexicon": {"that": ["*that", "*n", "*det"], "information": ["*n"], "is": ["*be"], "important": ["*adj"],
+               "doubtful": ["*adj"]}
+  }
+ },
+ "sentences": {
+  "ex1": {"grammar": "G1", "text": "I saw a man in the park with a telescope", "claimed_parses": 5, "where": "P2 sec. 3.2 / 4.1"},
+  "bed": {"grammar": "G1", "text": "I saw a man on the bed in the apartment with a telescope", "claimed_parses": 14, "where": "P1 sec. 3.1; P2 sec. 2.1"},
+  "ex2": {"grammar": "G2", "text": "that information is important is doubtful", "claimed_parses": 1, "where": "P2 sec. 4.2"},
+  "ex3": {"grammar": "G1", "text": "I * a *", "claimed_parses": 1, "where": "P2 sec. 4.3"}
+ }
+}
