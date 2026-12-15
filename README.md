@@ -1,5 +1,7 @@
 # Hobgoblin
 
+> **Alpha.** Hobgoblin works, but it is early and will change. There is no public service yet. If you'd like to try it, [open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new) and say so. I'll start a service for you and send you its address and a token. Don't post your token or any unpublished paper in an issue: issues are public.
+
 Hobgoblin checks a scholarly paper (PDF) and gives you a report.
 
 - **Check consistency.** Do the paper's worked examples, tables, figures, claims and citations agree with each other and with their sources?
@@ -15,6 +17,14 @@ The name comes from the famous line "A foolish consistency is the hobgoblin of l
 
 [^1]: Ralph Waldo Emerson, "Self-Reliance," in *Essays: First Series* (Boston: James Munroe and Company, 1841). The full sentence reads: "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines."
 
+## To do
+
+- [ ] **Run the service in your own AWS account.** Start your own copy of the Hobgoblin service in your AWS account, so your papers stay under your control.
+- [ ] **Use your own model and tokens.** Choose the model that runs the checks and pay for it on your own account (an API key, or a model in your cloud account).
+- [ ] **A standing public service**, so you don't have to ask for one.
+
+Want one of these sooner, or something else? [Open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new).
+
 ## Install
 
 Python 3.9 or later. No other dependencies.
@@ -22,7 +32,7 @@ Python 3.9 or later. No other dependencies.
 ```bash
 git clone https://github.com/JamesRothering/Hobgoblin && cd Hobgoblin
 pip install .
-export HOBGOBLIN_SERVER=https://...    # the service address you were given
+export HOBGOBLIN_SERVER=https://...    # the service address you were given (see Alpha, above)
 export HOBGOBLIN_TOKEN=...             # only if you were given a token
 ```
 
