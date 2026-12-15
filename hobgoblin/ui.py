@@ -1,0 +1,124 @@
+"""A local web page for submitting papers. It runs on your machine and talks to the
+service for you, so your token never reaches the browser."""
+from __future__ import annotations
+
+import json
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .client import Client, ServiceError
+
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Hobgoblin</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:2em auto;padding:0 1em;color:#222}
+fieldset{border:1px solid #ccc;border-radius:6px;margin:1em 0}label{display:block;margin:.3em 0}
+button{font-size:16px;padding:.4em 1.2em}#log{white-space:pre-wrap;background:#f6f6f6;padding:.6em}
+small{color:#666}</style></head><body>
+<h1>Hobgoblin</h1>
+<p>Checks a scholarly paper for consistency and integrity.</p>
+<form id="f">
+<fieldset><legend>Paper</legend><input type="file" id="paper" accept="application/pdf" required>
+<label><small>Data files (optional): spreadsheets or CSVs that go with the paper</small>
+<input type="file" id="data" multiple></label></fieldset>
+<fieldset><legend>Checks</legend>
+<label><input type="checkbox" id="c-consistency" checked> <b>Consistency</b>: do the paper's worked examples,
+tables, figures, claims and citations agree with each other and with their sources?</label>
+<label><input type="checkbox" id="c-integrity" checked> <b>Integrity</b>: are any data values the output of a
+seeded random-number generator, presented as measured?</label></fieldset>
+<fieldset id="thr"><legend>Integrity threshold: you must choose</legend>
+<small>A match counts as generated data only if a match that strong arising by chance is at least this
+unlikely. Smaller is stricter.</small><div id="opts">Loading...</div></fieldset>
+<button>Check this paper</button></form>
+<div id="log"></div>
+<script>
+const $=id=>document.getElementById(id), log=t=>$('log').textContent+=t+'\\n';
+fetch('/api/thresholds').then(r=>r.json()).then(j=>{$('opts').innerHTML=j.thresholds.map((o,i)=>
+ `<label><input type="radio" name="t" value="${o.value}"> <b>${o.value.toExponential(0)}</b> ${o.meaning.replace(/</g,'&lt;')}</label>`).join('')})
+ .catch(()=>{$('opts').textContent='Could not reach the service.'});
+$('c-integrity').onchange=e=>{$('thr').disabled=!e.target.checked};
+const b64=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok({filename:f.name,content_b64:r.result.split(',')[1]});r.readAsDataURL(f)});
+$('f').onsubmit=async e=>{e.preventDefault();$('log').textContent='';
+ const checks=['consistency','integrity'].filter(k=>$('c-'+k).checked);
+ if(!checks.length) return log('Choose at least one check.');
+ const t=document.querySelector('input[name=t]:checked');
+ if(checks.includes('integrity')&&!t) return log('Choose an integrity threshold first.');
+ log('Uploading...');
+ const body={paper:await b64($('paper').files[0]),checks,threshold:t?Number(t.value):null,
+   data_files:await Promise.all([...$('data').files].map(b64))};
+ const r=await fetch('/api/jobs',{method:'POST',body:JSON.stringify(body)}),j=await r.json();
+ if(!r.ok) return log('Refused: '+j.error);
+ log('Job '+j.id+' submitted. This can take a while; you can leave this page open.');
+ let last='';for(;;){const s=await (await fetch('/api/jobs/'+j.id)).json();
+  if(s.state!==last){log(new Date().toLocaleTimeString()+' '+s.state);last=s.state}
+  if(s.state==='failed') return log('Failed: '+(s.error||''));
+  if(s.state==='done'){$('log').innerHTML+=`<a href="/api/jobs/${j.id}/report" target="_blank">Open the report</a>`;return}
+  await new Promise(ok=>setTimeout(ok,10000))}};
+</script></body></html>"""
+
+
+def run(client: Client, port: int = 8700) -> None:
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, body, ctype="application/json"):
+            data = body.encode() if isinstance(body, str) else json.dumps(body).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _do(self, fn):
+            try:
+                fn()
+            except ServiceError as e:
+                self._send(e.code, e.body)
+            except SystemExit as e:
+                self._send(502, {"error": str(e)})
+
+        def _local(self):
+            # Only this page may use the API: refuse other sites (CSRF) and other host names (rebinding).
+            ok = {f"127.0.0.1:{srv.server_address[1]}", f"localhost:{srv.server_address[1]}"}
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host") not in ok or (origin and origin.split("//")[-1] not in ok):
+                self._send(403, {"error": "forbidden"})
+                return False
+            return True
+
+        def do_GET(self):
+            if not self._local():
+                return
+            p = self.path.split("?")[0].strip("/").split("/")
+            if p == [""]:
+                return self._send(200, PAGE, "text/html")
+            if p == ["api", "thresholds"]:
+                return self._do(lambda: self._send(200, {"thresholds": client.thresholds()}))
+            if len(p) == 3 and p[:2] == ["api", "jobs"]:
+                return self._do(lambda: self._send(200, client.status(p[2])))
+            if len(p) == 4 and p[:2] == ["api", "jobs"] and p[3] == "report":
+                return self._do(lambda: self._send(200, client.report(p[2]), "text/html"))
+            self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            if not self._local():
+                return
+            if self.path != "/api/jobs":
+                return self._send(404, {"error": "not found"})
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n))
+            except ValueError:
+                return self._send(400, {"error": "not JSON"})
+            self._do(lambda: self._send(202, client.submit_body(body)))
+
+    srv = ThreadingHTTPServer(("127.0.0.1", port), H)
+    url = f"http://127.0.0.1:{srv.server_address[1]}/"
+    print(f"Hobgoblin is at {url}  (Ctrl-C to stop)")
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass

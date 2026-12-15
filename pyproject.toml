@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hobgoblin"
+version = "0.2.0"
+description = "Checks a scholarly paper for consistency and integrity."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+hobgoblin = "hobgoblin.__main__:main"
+
+[tool.setuptools]
+packages = ["hobgoblin"]
