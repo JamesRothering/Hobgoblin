@@ -1,6 +1,12 @@
 # Hobgoblin
 
-> **Alpha.** Hobgoblin works, but it is early and will change. There is no public service yet. If you'd like to try it, [open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new) and say so. I'll start a service for you and send you its address and a token. Don't post your token or any unpublished paper in an issue: issues are public.
+> **Alpha: you need to ask me before you can use it.** This repository is only the client. The checks run on the Hobgoblin service, and there is no public service yet. The client does nothing until I open one for you.
+>
+> 1. [Open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new) titled "Access request", and say briefly what you'd like to check.
+> 2. I'll open a service for you and send you its address and a token privately.
+> 3. Then follow [Install](#install) and [Use](#use).
+>
+> Don't post a token or an unpublished paper in an issue: issues are public. Hobgoblin is early and will change.
 
 Hobgoblin checks a scholarly paper (PDF) and gives you a report.
 
@@ -28,13 +34,15 @@ Want one of these sooner, or something else? [Open an issue](https://github.com/
 
 ## Install
 
+You need a service address and token from me first (see **Alpha**, above).
+
 Python 3.9 or later. No other dependencies.
 
 ```bash
 git clone https://github.com/JamesRothering/Hobgoblin && cd Hobgoblin
 pip install .
-export HOBGOBLIN_SERVER=https://...    # the service address you were given (see Alpha, above)
-export HOBGOBLIN_TOKEN=...             # only if you were given a token
+export HOBGOBLIN_SERVER=https://...    # the address I sent you
+export HOBGOBLIN_TOKEN=...             # the token I sent you
 ```
 
 ## Use
