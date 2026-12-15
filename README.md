@@ -15,12 +15,13 @@ Hobgoblin gives no verdict on a paper. It reports the evidence, and the judgemen
 
 The name comes from the famous line "A foolish consistency is the hobgoblin of little minds."[^1] Hobgoblin checks for consistency, but you decide what consistency means: you set the standards for each run, and they can be foolish or wise.
 
+Emerson says a foolish consistency is adored by little statesmen and philosophers and divines. He left out academics. Some minds are too small to make the list.
+
 [^1]: Ralph Waldo Emerson, "Self-Reliance," in *Essays: First Series* (Boston: James Munroe and Company, 1841). The full sentence reads: "A foolish consistency is the hobgoblin of little minds, adored by little statesmen and philosophers and divines."
 
 ## To do
 
-- [ ] **Run the service in your own AWS account.** Start your own copy of the Hobgoblin service in your AWS account, so your papers stay under your control.
-- [ ] **Use your own model and tokens.** Choose the model that runs the checks and pay for it on your own account (an API key, or a model in your cloud account).
+- [ ] **Use your own model and tokens.** Choose the model that runs your checks and pay for it yourself, with your own API key or a model in your own AWS account. You'll set this up on a settings page in `hobgoblin ui`.
 - [ ] **A standing public service**, so you don't have to ask for one.
 
 Want one of these sooner, or something else? [Open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new).
@@ -47,4 +48,4 @@ hobgoblin ui                                    # the same, from a web page on y
 
 The report is saved as `hobgoblin-<paper>/report.html`. Open it in a browser or print it to PDF. The same results are saved as `result.json`. A check can take a while. Use `--no-wait` to submit a paper and `hobgoblin fetch <job>` to collect the report later.
 
-Your paper and any data files are uploaded to the service, which deletes them after a few days.
+Your paper, any data files and the report go to the Hobgoblin service. They are used to analyse Hobgoblin's results, fix bugs and improve it, whoever's model runs the check. Don't check anything you aren't free to share.
