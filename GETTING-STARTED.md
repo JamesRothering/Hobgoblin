@@ -178,7 +178,7 @@ One finding shows how such a match is read:
 
 For resting lactate, 14 of the 15 values are the generator's output to 14 decimal places. For the 15th, the generator gives a negative lactate, which is physically impossible. The file has the same 13 digits, positive.
 
-The consistency check found 20 problems in the paper itself, 2 of them in its core claims. Here is the top of the report:
+The consistency check found 20 problems in the paper itself, 2 of them in its core claims. Every report opens with a summary, most serious findings first:
 
 ![The top of the PLOS One report](docs/getting-started/plos-report-top.png)
 

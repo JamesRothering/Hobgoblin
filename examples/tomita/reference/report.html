@@ -10,24 +10,7 @@ small{color:#666}@media print{.card{break-inside:avoid}}</style></head><body>
 <p><b>An Efficient Augmented-Context-Free Parsing Algorithm</b> &middot; Masaru Tomita<br>
 <small>SHA-256 2f083cbd1499b30fb9ec495e8e832e7f723d5fafaef22965a646bfc23da5ca82 &middot; checks: consistency, integrity
  &middot; integrity threshold 1e-12 (user)</small></p>
-<div class="card"><span class="b" style="background:#c8102e">D Does not follow</span>
- <small>consistency &middot; Supporting &middot; Sec. 4.1, final parse forest listing (p. 38)</small>
- <h3 style="margin:.4em 0">The final parse forest listing contradicts the trace it summarises: as printed it encodes 2 of the 5 parses</h3>
-<div class='ev'><small>figure &middot; Sec. 4.1, p. 38, final parse forest</small>
-Printed listing: &quot;22 [NP (13 20)]&quot; and &quot;25 [S (1 24) (15 22) (7 23)]&quot;.</div>
-<div class='ev'><small>computation &middot; Independent re-derivation of the sec. 4.1 trace</small>
-Re-running the trace with the grammar of Fig. 2.1 and the table of Fig. 2.2: node 22 (NP over &#x27;a man in the park with a telescope&#x27;) has two alternatives, (13 20) and (5 23); node 25 has (1 24), (15 20) and (7 23). The printed (15 22) would need a rule S -&gt; S NP, which the grammar does not have. The printed forest yields 2 valid trees; the trace yields 5, the number the paper claims.</div>
-<p><b>Suggested fix.</b> Print 22 [NP (13 20) (5 23)] and 25 [S (1 24) (15 20) (7 23)].</p>
-<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
-<div class="card"><span class="b" style="background:#d4570f">O Overstated</span>
- <small>consistency &middot; Core &middot; Abstract; sec. 1</small>
- <h3 style="margin:.4em 0">The paper says the algorithm handles arbitrary context-free grammars; the author&#x27;s companion paper says it does not terminate on cyclic ones</h3>
-<div class='ev'><small>quote &middot; Abstract (also sec. 1)</small>
-&quot;it can handle arbitrary context-free grammars, including ambiguous grammars&quot;</div>
-<div class='ev'><small>quote &middot; Tomita (1985), IJCAI-85, the companion paper supplied with this one</small>
-&quot;capable of handling arbitrary non-cyclic context-free grammars&quot; and &quot;If a grammar is cyclic, our algorithm never terminates&quot;</div>
-<p><b>Suggested fix.</b> Restore the qualifier: &quot;arbitrary non-cyclic context-free grammars&quot;.</p>
-<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class='card' style='border:2px solid #333'><h2 style='margin:.2em 0'>Summary</h2><p>19 findings. The most serious come first. Each verdict is on one finding; the paper as a whole gets none.</p><table><tr><td><b>Integrity</b></td><td><span class='b' style='background:#8a8f98'>-</span> No match to a seeded random-number generator: 1</td></tr><tr><td><b>Consistency</b></td><td><span class='b' style='background:#7a1440'>X</span> Contradicted: 1<br><span class='b' style='background:#c8102e'>D</span> Does not follow: 2<br><span class='b' style='background:#d4570f'>O</span> Overstated: 2<br><span class='b' style='background:#c27c0e'>M</span> Minor error: 10<br><span class='b' style='background:#5d7385'>N</span> Correct, with note: 2<br><span class='b' style='background:#8a8f98'>U</span> Unverifiable: 1</td></tr></table><p><b>Findings on the paper's core claims:</b></p><ul><li>O: The paper says the algorithm handles arbitrary context-free grammars; the author&#x27;s companion paper says it does not terminate on cyclic ones</li></ul></div>
 <div class="card"><span class="b" style="background:#7a1440">X Contradicted</span>
  <small>consistency &middot; Supporting &middot; Sec. 8 vs Fig. 5.1</small>
  <h3 style="margin:.4em 0">Sec. 8 says speed is not much affected by sentence length &#x27;as discussed in section 5&#x27;; the paper&#x27;s own Fig. 5.1 shows parsing time rising steeply with length</h3>
@@ -40,6 +23,15 @@ From 39 points read off Fig. 5.1: mean parsing time 0.83 s for sentences of 1-9 
 <p><b>Suggested fix.</b> Drop the cross-reference to section 5, or supply the data for the on-line parser that sec. 8 describes.</p>
 <small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
 <div class="card"><span class="b" style="background:#c8102e">D Does not follow</span>
+ <small>consistency &middot; Supporting &middot; Sec. 4.1, final parse forest listing (p. 38)</small>
+ <h3 style="margin:.4em 0">The final parse forest listing contradicts the trace it summarises: as printed it encodes 2 of the 5 parses</h3>
+<div class='ev'><small>figure &middot; Sec. 4.1, p. 38, final parse forest</small>
+Printed listing: &quot;22 [NP (13 20)]&quot; and &quot;25 [S (1 24) (15 22) (7 23)]&quot;.</div>
+<div class='ev'><small>computation &middot; Independent re-derivation of the sec. 4.1 trace</small>
+Re-running the trace with the grammar of Fig. 2.1 and the table of Fig. 2.2: node 22 (NP over &#x27;a man in the park with a telescope&#x27;) has two alternatives, (13 20) and (5 23); node 25 has (1 24), (15 20) and (7 23). The printed (15 22) would need a rule S -&gt; S NP, which the grammar does not have. The printed forest yields 2 valid trees; the trace yields 5, the number the paper claims.</div>
+<p><b>Suggested fix.</b> Print 22 [NP (13 20) (5 23)] and 25 [S (1 24) (15 20) (7 23)].</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c8102e">D Does not follow</span>
  <small>consistency &middot; Supporting &middot; Sec. 5, Fig. 5.5</small>
  <h3 style="margin:.4em 0">Fig. 5.5 is captioned and cited as parsing time, but plots stack size; the conclusion about time has no timing data behind it</h3>
 <div class='ev'><small>quote &middot; Sec. 5</small>
@@ -47,6 +39,15 @@ From 39 points read off Fig. 5.1: mean parsing time 0.83 s for sentences of 1-9 
 <div class='ev'><small>figure &middot; Fig. 5.5, p. 43</small>
 Caption &quot;Parsing time and ambiguity.&quot;; y-axis &quot;Size of GS Stack (the number of vertices)&quot;, 0-600.</div>
 <p><b>Suggested fix.</b> Supply the timing data, or recaption the figure and restate the conclusion in terms of stack size.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#d4570f">O Overstated</span>
+ <small>consistency &middot; Core &middot; Abstract; sec. 1</small>
+ <h3 style="margin:.4em 0">The paper says the algorithm handles arbitrary context-free grammars; the author&#x27;s companion paper says it does not terminate on cyclic ones</h3>
+<div class='ev'><small>quote &middot; Abstract (also sec. 1)</small>
+&quot;it can handle arbitrary context-free grammars, including ambiguous grammars&quot;</div>
+<div class='ev'><small>quote &middot; Tomita (1985), IJCAI-85, the companion paper supplied with this one</small>
+&quot;capable of handling arbitrary non-cyclic context-free grammars&quot; and &quot;If a grammar is cyclic, our algorithm never terminates&quot;</div>
+<p><b>Suggested fix.</b> Restore the qualifier: &quot;arbitrary non-cyclic context-free grammars&quot;.</p>
 <small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
 <div class="card"><span class="b" style="background:#d4570f">O Overstated</span>
  <small>consistency &middot; Supporting &middot; Sec. 5, Fig. 5.4</small>
@@ -109,15 +110,6 @@ Stack shows an edge labelled 10 from vertex 0 to vertex 1 ([error]); the listing
 &quot;and the sentence I saw a man in the park with a telescope&quot;</div>
 <p><b>Suggested fix.</b> Use one sentence in both places.</p>
 <small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
-<div class="card"><span class="b" style="background:#5d7385">N Correct, with note</span>
- <small>consistency &middot; Presentation &middot; Sec. 2.1, text after Fig. 2.3</small>
- <h3 style="margin:.4em 0">&quot;The rest of the sentence&quot; is quoted as &#x27;the telescope&#x27;; the sentence ends &#x27;a telescope&#x27;</h3>
-<div class='ev'><small>quote &middot; Sec. 2.1</small>
-&quot;these 14 processes in Figure 2.3 will parse the rest of the sentence the telescope 14 times&quot;</div>
-<div class='ev'><small>quote &middot; Fig. 2.3</small>
-Fig. 2.3 caption: &quot;I saw a man on the bed in the apartment with a telescope&quot;</div>
-<p><b>Suggested fix.</b> &quot;the rest of the sentence, a telescope,&quot;</p>
-<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
 <div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
  <small>consistency &middot; Presentation &middot; Sec. 6.3</small>
  <h3 style="margin:.4em 0">&#x27;Tomita and Carbonell (1986)&#x27; matches no reference-list entry; the list has &#x27;Carbonell and Tomita 1986&#x27;, which sec. 8 cites in that order</h3>
@@ -155,6 +147,15 @@ Earley, J. (1970). An efficient context-free parsing algorithm. Communications o
 <div class='ev'><small>citation &middot; https://pargram.w.uib.no/?p=52</small>
 Kaplan, R. M. and Bresnan, J. (1982). Lexical-Functional Grammar: A formal system for grammatical representation. In J. Bresnan (ed.), The Mental Representation of Grammatical Relations, MIT Press, 173-281.</div>
 <p><b>Suggested fix.</b> Kaplan, R. and Bresnan, J. 1982, and &#x27;Kaplan and Bresnan 1982&#x27; in the text.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#5d7385">N Correct, with note</span>
+ <small>consistency &middot; Presentation &middot; Sec. 2.1, text after Fig. 2.3</small>
+ <h3 style="margin:.4em 0">&quot;The rest of the sentence&quot; is quoted as &#x27;the telescope&#x27;; the sentence ends &#x27;a telescope&#x27;</h3>
+<div class='ev'><small>quote &middot; Sec. 2.1</small>
+&quot;these 14 processes in Figure 2.3 will parse the rest of the sentence the telescope 14 times&quot;</div>
+<div class='ev'><small>quote &middot; Fig. 2.3</small>
+Fig. 2.3 caption: &quot;I saw a man on the bed in the apartment with a telescope&quot;</div>
+<p><b>Suggested fix.</b> &quot;the rest of the sentence, a telescope,&quot;</p>
 <small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
 <div class="card"><span class="b" style="background:#5d7385">N Correct, with note</span>
  <small>consistency &middot; Presentation &middot; References: Carbonell and Tomita 1986</small>
