@@ -207,10 +207,26 @@ Example tomita: files in hobgoblin-example-tomita/
   fetching Tomita-first-0149.pdf
   Tomita-first-0149.pdf  sha256 52254185e61a... ok
 Checking with the example's settings: checks consistency, integrity, threshold 1e-12
-Submitted. Job ...
+Submitted. Job 5aR3sxJsrtNq8RTo2a_h8A4T
+  04:33:22 running
+  04:40:23 done
+Findings: 18
+Report: hobgoblin-example-tomita/report/report.html
+
+Verdicts        ours (reference)   yours
+  -                    1                0
+  D                    2                2
+  M                   10               10
+  N                    2                2
+  O                    2                2
+  U                    1                1
+  X                    1                1
+  total               19               18
+Findings are worded afresh each run, so compare the reports side by side. A later version may find more; that is the point of repeating the example.
+Our reference report: https://github.com/JamesRothering/Hobgoblin/tree/main/examples/tomita/reference
 ```
 
-When the check is done, it saves your report in `hobgoblin-example-tomita/report/`, prints a table of verdicts (ours, from the reference run, next to yours) and links to our reference report. `hobgoblin example plos-rng` does the same for the second example.
+That's a real repeat, run on 16 December 2026. Every consistency verdict matched the reference. The one difference is the row marked `-`: the integrity screen again found no generator match, but this run didn't write that up as a finding, while the reference run did. `hobgoblin example plos-rng` works the same way for the second example.
 
 ```console
 $ hobgoblin example            # lists the examples
