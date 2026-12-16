@@ -1,5 +1,8 @@
 """Hobgoblin: check a scholarly paper for consistency and integrity.
 
+  hobgoblin request [--name NAME] [--paper TITLE] [--doi DOI]   ask for access (opens a form)
+  hobgoblin config [--server URL] [--token T] [--model M] [--model-key K | --no-model-key]
+  hobgoblin whoami
   hobgoblin check PAPER.pdf [--consistency] [--integrity] [--threshold T] [--data FILE ...]
   hobgoblin status JOB
   hobgoblin fetch JOB [--out DIR]
@@ -12,9 +15,12 @@ import argparse
 import json
 import sys
 import time
+import webbrowser
 from pathlib import Path
 
-from .client import CHECKS, Client, ServiceError
+
+from .client import CHECKS, CONFIG, Client, ServiceError, load_config, request_url, save_config
+DEFAULT_MODEL = "the service's default"
 
 
 def choose_threshold(c: Client) -> float:
@@ -66,22 +72,59 @@ def main(argv=None) -> int:
     fe.add_argument("job")
     fe.add_argument("--out", type=Path, default=None)
     sub.add_parser("thresholds")
+    rq = sub.add_parser("request", help="ask for access: opens the request form on GitHub")
+    rq.add_argument("--name", default="")
+    rq.add_argument("--paper", default="", help="the paper's title")
+    rq.add_argument("--doi", default="", help="its DOI or a link to it")
+    cf = sub.add_parser("config", help="save your service address, token and model settings")
+    cf.add_argument("--server", dest="cfg_server", help="the service address you were sent")
+    cf.add_argument("--token", help="the token you were sent")
+    cf.add_argument("--model", help="model to run your checks, e.g. claude-opus-5-5 (default: the service's)")
+    cf.add_argument("--model-key", help="your own Anthropic API key: your checks run on it and you pay")
+    cf.add_argument("--no-model-key", action="store_true", help="forget your model key; the service pays")
+    sub.add_parser("whoami", help="check that your address and token work")
     ui = sub.add_parser("ui", help="a local web page for submitting papers")
     ui.add_argument("--port", type=int, default=8700)
     a = ap.parse_args(argv)
 
+    if a.cmd == "request":
+        url = request_url(a.name, a.paper, a.doi)
+        print("Fill in the form at\n  " + url + "\nand submit it. You'll be sent an address and a token.")
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+        return 0
+    if a.cmd == "config":
+        cfg = load_config()
+        given = {"server": a.cfg_server or a.server, "token": a.token, "model": a.model, "model_key": a.model_key}
+        cfg.update({k: v for k, v in given.items() if v})
+        if a.no_model_key:
+            cfg.pop("model_key", None)
+        if any(given.values()) or a.no_model_key:
+            print(f"Saved to {save_config(cfg)} (readable only by you).")
+        show = lambda v: (v[:6] + "..." + v[-4:]) if v and len(v) > 12 else (v or "")
+        print(f"  server     {cfg.get('server', '(not set: run hobgoblin request)')}\n"
+              f"  token      {show(cfg.get('token')) or '(not set)'}\n"
+              f"  model      {cfg.get('model') or DEFAULT_MODEL}\n"
+              f"  model key  {show(cfg.get('model_key')) or 'none: the service pays for the model'}")
+        return 0
+
+    if a.cmd == "ui":       # starts even when nothing is set up, so you can enter your settings there
+        from .ui import run
+        run(None, a.port, a.server)
+        return 0
     c = Client(a.server)
     try:
-        if a.cmd == "thresholds":
+        if a.cmd == "whoami":
+            print(f"Connected to {c.base[:-3]} as {c.whoami()}.")
+        elif a.cmd == "thresholds":
             for o in c.thresholds():
                 print(f"{o['value']:g}  {o['meaning']}")
         elif a.cmd == "status":
             print(json.dumps(c.status(a.job), indent=1))
         elif a.cmd == "fetch":
             save(c, a.job, a.out or Path(f"hobgoblin-{a.job[:8]}"))
-        elif a.cmd == "ui":
-            from .ui import run
-            run(c, a.port)
         elif a.cmd == "check":
             if not a.paper.is_file():
                 raise SystemExit(f"No such file: {a.paper}")

@@ -1,0 +1,86 @@
+name: Access request
+description: Ask for a Hobgoblin service address and token, so you can check a paper.
+title: "Access request: "
+labels: ["access request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hobgoblin is **pre-alpha**. The client in this repository does nothing on its own: the checks run on a
+        Hobgoblin service, and you need an address and a token for it. Fill this in and I'll open access for you.
+
+        **This issue is public.** Don't put a token, an API key or an unpublished paper here. Describe the paper;
+        you'll upload it yourself once you have access.
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+    validations:
+      required: true
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation or role
+      placeholder: e.g. PhD student, University of X; journal reviewer; independent researcher
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: A public page that shows who you are
+      description: ORCID, a university page, Google Scholar or similar.
+      placeholder: https://orcid.org/0000-0000-0000-0000
+    validations:
+      required: true
+  - type: textarea
+    id: paper
+    attributes:
+      label: The paper you want to check
+      description: Title, and a DOI or link if it has one.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Is the paper published?
+      options:
+        - Published
+        - Preprint
+        - Not yet public
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks you want
+      options:
+        - label: "Consistency: do the worked examples, tables, figures, claims and citations agree?"
+        - label: "Integrity: are any data values the output of a seeded random-number generator?"
+  - type: dropdown
+    id: model
+    attributes:
+      label: Who pays for the model?
+      options:
+        - The service's model (free while Hobgoblin is pre-alpha)
+        - My own Anthropic API key (set in hobgoblin config or the Settings page)
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Where should I send your address and token?
+      description: >-
+        Leave this empty and I'll use the email on your GitHub profile. Anything you write here is public.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Please confirm
+      options:
+        - label: I understand Hobgoblin is pre-alpha and its reports may be wrong.
+          required: true
+        - label: >-
+            I understand that my paper, my data files and the report go to the Hobgoblin service and are kept
+            and used to analyse, fix and improve Hobgoblin, whoever's model runs the check.
+          required: true
+        - label: I have the right to upload this paper and its data for checking.
+          required: true

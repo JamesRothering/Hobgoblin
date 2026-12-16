@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Hobgoblin report: An Efficient Augmented-Context-Free Parsing Algorithm</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:2em auto;padding:0 1em;color:#222}
+.b{display:inline-block;padding:1px 8px;border-radius:4px;color:#fff;font-weight:600;font-size:13px}
+.card{border:1px solid #ddd;border-radius:6px;padding:12px 16px;margin:14px 0}
+.ev{background:#f6f6f6;border-left:3px solid #999;padding:6px 10px;margin:6px 0;white-space:pre-wrap}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}
+small{color:#666}@media print{.card{break-inside:avoid}}</style></head><body>
+<h1>Hobgoblin report</h1>
+<p><b>An Efficient Augmented-Context-Free Parsing Algorithm</b> &middot; Masaru Tomita<br>
+<small>SHA-256 2f083cbd1499b30fb9ec495e8e832e7f723d5fafaef22965a646bfc23da5ca82 &middot; checks: consistency, integrity
+ &middot; integrity threshold 1e-12 (user)</small></p>
+<div class="card"><span class="b" style="background:#c8102e">D Does not follow</span>
+ <small>consistency &middot; Supporting &middot; Sec. 4.1, final parse forest listing (p. 38)</small>
+ <h3 style="margin:.4em 0">The final parse forest listing contradicts the trace it summarises: as printed it encodes 2 of the 5 parses</h3>
+<div class='ev'><small>figure &middot; Sec. 4.1, p. 38, final parse forest</small>
+Printed listing: &quot;22 [NP (13 20)]&quot; and &quot;25 [S (1 24) (15 22) (7 23)]&quot;.</div>
+<div class='ev'><small>computation &middot; Independent re-derivation of the sec. 4.1 trace</small>
+Re-running the trace with the grammar of Fig. 2.1 and the table of Fig. 2.2: node 22 (NP over &#x27;a man in the park with a telescope&#x27;) has two alternatives, (13 20) and (5 23); node 25 has (1 24), (15 20) and (7 23). The printed (15 22) would need a rule S -&gt; S NP, which the grammar does not have. The printed forest yields 2 valid trees; the trace yields 5, the number the paper claims.</div>
+<p><b>Suggested fix.</b> Print 22 [NP (13 20) (5 23)] and 25 [S (1 24) (15 20) (7 23)].</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#d4570f">O Overstated</span>
+ <small>consistency &middot; Core &middot; Abstract; sec. 1</small>
+ <h3 style="margin:.4em 0">The paper says the algorithm handles arbitrary context-free grammars; the author&#x27;s companion paper says it does not terminate on cyclic ones</h3>
+<div class='ev'><small>quote &middot; Abstract (also sec. 1)</small>
+&quot;it can handle arbitrary context-free grammars, including ambiguous grammars&quot;</div>
+<div class='ev'><small>quote &middot; Tomita (1985), IJCAI-85, the companion paper supplied with this one</small>
+&quot;capable of handling arbitrary non-cyclic context-free grammars&quot; and &quot;If a grammar is cyclic, our algorithm never terminates&quot;</div>
+<p><b>Suggested fix.</b> Restore the qualifier: &quot;arbitrary non-cyclic context-free grammars&quot;.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#7a1440">X Contradicted</span>
+ <small>consistency &middot; Supporting &middot; Sec. 8 vs Fig. 5.1</small>
+ <h3 style="margin:.4em 0">Sec. 8 says speed is not much affected by sentence length &#x27;as discussed in section 5&#x27;; the paper&#x27;s own Fig. 5.1 shows parsing time rising steeply with length</h3>
+<div class='ev'><small>quote &middot; Sec. 8</small>
+&quot;This speed does not seem to be affected very much by the length of sentence or the size of grammar, as discussed in section 5.&quot;</div>
+<div class='ev'><small>figure &middot; Fig. 5.1, p. 42</small>
+Fig. 5.1 (&quot;Parsing time and sentence length&quot;), read at 300 dpi: about 0.1-1.7 s for sentences under 10 words, about 3.3-8.7 s for sentences of 22-34 words.</div>
+<div class='ev'><small>computation &middot; Readings of Fig. 5.1</small>
+From 39 points read off Fig. 5.1: mean parsing time 0.83 s for sentences of 1-9 words (11 points) and 6.05 s for 22-34 words (10 points), about 7 times higher. Section 5 itself does not say that time is unaffected by length.</div>
+<p><b>Suggested fix.</b> Drop the cross-reference to section 5, or supply the data for the on-line parser that sec. 8 describes.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c8102e">D Does not follow</span>
+ <small>consistency &middot; Supporting &middot; Sec. 5, Fig. 5.5</small>
+ <h3 style="margin:.4em 0">Fig. 5.5 is captioned and cited as parsing time, but plots stack size; the conclusion about time has no timing data behind it</h3>
+<div class='ev'><small>quote &middot; Sec. 5</small>
+&quot;Figure 5.5 shows the relationship between the parsing time and the ambiguity of a sentence&quot; ... &quot;It is concluded that our algorithm can parse (and produce a forest for) a very ambiguous sentence with a million possible parses in a reasonable time.&quot;</div>
+<div class='ev'><small>figure &middot; Fig. 5.5, p. 43</small>
+Caption &quot;Parsing time and ambiguity.&quot;; y-axis &quot;Size of GS Stack (the number of vertices)&quot;, 0-600.</div>
+<p><b>Suggested fix.</b> Supply the timing data, or recaption the figure and restate the conclusion in terms of stack size.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#d4570f">O Overstated</span>
+ <small>consistency &middot; Supporting &middot; Sec. 5, Fig. 5.4</small>
+ <h3 style="margin:.4em 0">&quot;Almost O(log n) space&quot; is not what Fig. 5.4 shows: forest size grows faster than log n, about as (log n)^2</h3>
+<div class='ev'><small>quote &middot; Sec. 5</small>
+&quot;The result shows that all possible parses can be represented in almost O(log n) space, where n is the number of possible parses in a sentence.&quot;</div>
+<div class='ev'><small>figure &middot; Fig. 5.4, p. 42</small>
+Fig. 5.4 read at 300 dpi (parses, nodes): (1, 30), (2, 60), (5, 100), (14, 145), (42, 190), (132, 245), (429, 300), (1430, 365), (4862, 435), (16796, 505), (58786, 580), (208012, 665), (742900, 750). The step between points rises from about 40 to 85 nodes while log n rises by a near-constant step, so the curve bends upward on the log axis.</div>
+<div class='ev'><small>computation &middot; Independent re-derivation</small>
+Rebuilding the forests for the paper&#x27;s sentence schema with 0-12 prepositional phrases (1 to 742,900 parses) gives sizes 8, 16, 26, 38, 52, 68, 86, 106, 128, 152, 178, 206, 236: constant second differences, so size is quadratic in the number of phrases, i.e. about (log n)^2. On the points read from the figure, a quadratic in log n leaves 98% less residual than a straight line.</div>
+<p><b>Suggested fix.</b> Say that forest size grows roughly as (log n)^2, i.e. polynomially in sentence length.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Fig. 2.3 (stack list), last two rows</small>
+ <h3 style="margin:.4em 0">Two rows of the stack list show a stack the parsing table cannot produce</h3>
+<div class='ev'><small>figure &middot; Fig. 2.3, p. 33</small>
+Rows 13 and 14 read &quot;0 NP 2 *v 7 ... NP 11 *p 6&quot;.</div>
+<div class='ev'><small>computation &middot; Re-derivation from Figs. 2.1-2.2</small>
+In the table of Fig. 2.2, goto(7, NP) = 12, not 11, so an NP pushed on state 7 leads to 12. Re-running the parse after shifting &#x27;with&#x27; gives two stacks &quot;0 NP 2 *v 7 NP 12 *p 6&quot; that are not printed, and none with &quot;7 NP 11&quot;.</div>
+<p><b>Suggested fix.</b> Change &quot;7 NP 11&quot; to &quot;7 NP 12&quot; in the last two rows.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Fig. 2.5 (graph-structured stack)</small>
+ <h3 style="margin:.4em 0">Several edges in the graph-structured stack disagree with the parsing table</h3>
+<div class='ev'><small>figure &middot; Fig. 2.5, p. 34</small>
+Two NP edges are drawn from vertex 7 into a vertex labelled 6; the table gives goto(7, NP) = 12 (high confidence). A *v edge runs into an unlabelled vertex that feeds a *p edge (high confidence). The lower S-1 path is drawn into vertex 11 with no symbol vertex between, and the lower NP edge is drawn from vertex 11 (medium confidence: the scan is unclear there).</div>
+<p><b>Suggested fix.</b> Relabel or redraw the listed edges to match the table in Fig. 2.2.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 3.1, Figs. 3.1-3.2</small>
+ <h3 style="margin:.4em 0">The forests in Figs. 3.1-3.2 are drawn for &#x27;in the apt(artment)&#x27;, but the text says they represent &#x27;in the park&#x27;</h3>
+<div class='ev'><small>quote &middot; Sec. 3.1</small>
+&quot;forest for the sentence I saw a man in the park with a telescope should be represented as in Figure 3.1&quot;</div>
+<div class='ev'><small>figure &middot; Figs. 3.1 and 3.2, p. 35</small>
+Leaf words drawn: &quot;I saw a man in the apt with a tel&quot;.</div>
+<p><b>Suggested fix.</b> Relabel the leaf &quot;apt&quot; as &quot;park&quot; (or change the text).</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 4.1 trace, second-to-last frame (p. 38)</small>
+ <h3 style="margin:.4em 0">One trace frame shows S on state 0 going to state 8 with &#x27;accept&#x27;; the table gives state 1</h3>
+<div class='ev'><small>figure &middot; Sec. 4.1, p. 38</small>
+Frame shows edge 0 -[25]-&gt; 8 labelled &quot;[acc]&quot;.</div>
+<div class='ev'><small>computation &middot; Table of Fig. 2.2</small>
+In Fig. 2.2, goto(0, S) = 1, and state 8 has action re1 on &#x27;$&#x27;, not acc. The next printed frame correctly shows 0 -[25]-&gt; 1 with accept.</div>
+<p><b>Suggested fix.</b> Draw the top edge into state 1.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 4.2 trace, frame after &#x27;reduce 1&#x27; (p. 40)</small>
+ <h3 style="margin:.4em 0">A trace frame draws node 10 on the stack but its forest listing stops at node 9</h3>
+<div class='ev'><small>figure &middot; Sec. 4.2, p. 40</small>
+Stack shows an edge labelled 10 from vertex 0 to vertex 1 ([error]); the listing beside it ends at &quot;9 [S (4 8)]&quot;. Node 10 first appears in a later listing.</div>
+<p><b>Suggested fix.</b> Add &quot;10 [S (5 8)]&quot; to the listing in that frame.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 4 vs sec. 4.1</small>
+ <h3 style="margin:.4em 0">Sec. 4 introduces the first example as &#x27;in the apartment&#x27;; sec. 4.1 traces &#x27;in the park&#x27;</h3>
+<div class='ev'><small>quote &middot; Sec. 4</small>
+&quot;The first example, using the sentence I saw a man in the apartment with a telescope&quot;</div>
+<div class='ev'><small>quote &middot; Sec. 4.1</small>
+&quot;and the sentence I saw a man in the park with a telescope&quot;</div>
+<p><b>Suggested fix.</b> Use one sentence in both places.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#5d7385">N Correct, with note</span>
+ <small>consistency &middot; Presentation &middot; Sec. 2.1, text after Fig. 2.3</small>
+ <h3 style="margin:.4em 0">&quot;The rest of the sentence&quot; is quoted as &#x27;the telescope&#x27;; the sentence ends &#x27;a telescope&#x27;</h3>
+<div class='ev'><small>quote &middot; Sec. 2.1</small>
+&quot;these 14 processes in Figure 2.3 will parse the rest of the sentence the telescope 14 times&quot;</div>
+<div class='ev'><small>quote &middot; Fig. 2.3</small>
+Fig. 2.3 caption: &quot;I saw a man on the bed in the apartment with a telescope&quot;</div>
+<p><b>Suggested fix.</b> &quot;the rest of the sentence, a telescope,&quot;</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 6.3</small>
+ <h3 style="margin:.4em 0">&#x27;Tomita and Carbonell (1986)&#x27; matches no reference-list entry; the list has &#x27;Carbonell and Tomita 1986&#x27;, which sec. 8 cites in that order</h3>
+<div class='ev'><small>quote &middot; Sec. 6.3</small>
+&quot;discussed further in Tomita and Carbonell (1986)&quot;</div>
+<div class='ev'><small>quote &middot; Sec. 8; References</small>
+&quot;CMU&#x27;s machine translation project (Carbonell and Tomita 1986)&quot;; reference list: &quot;Carbonell, J.G. and Tomita, M. 1986 Knowledge-Based Machine Translation, the CMU Approach.&quot;</div>
+<div class='ev'><small>text &middot; Comparison of in-text citations with the reference list</small>
+Either the author order is reversed for the listed work, or a different Tomita and Carbonell 1986 work is meant and missing from the list. The paper does not let a reader tell which.</div>
+<p><b>Suggested fix.</b> Cite as &#x27;Carbonell and Tomita (1986)&#x27; if the listed work is meant; otherwise add the intended entry.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; Sec. 3.2; sec. 8</small>
+ <h3 style="margin:.4em 0">In-text &#x27;Tomita 1986&#x27; is ambiguous: the reference list has 1986a and 1986b</h3>
+<div class='ev'><small>quote &middot; Secs. 3.2 and 8</small>
+&quot;Recently, the author (Tomita 1986) suggested a technique to disambiguate a sentence&quot; (sec. 3.2) and &quot;acoustic/phonetic level recognition (Tomita 1986)&quot; (sec. 8)</div>
+<div class='ev'><small>quote &middot; References</small>
+&quot;Tomita, M. 1986a Sentence Disambiguation by Asking ...&quot;; &quot;Tomita, M. 1986b An Efficient Word Lattice Parsing Algorithm for Continuous Speech Recognition ...&quot;</div>
+<p><b>Suggested fix.</b> Sec. 3.2: Tomita 1986a; sec. 8: Tomita 1986b.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; References: Earley 1970</small>
+ <h3 style="margin:.4em 0">Earley (1970) is given as Communications ACM 6(8); it is 13(2)</h3>
+<div class='ev'><small>quote &middot; References</small>
+&quot;Earley, J. 1970 An Efficient Context-Free Parsing Algorithm. Communications ACM 6(8): 94-102.&quot;</div>
+<div class='ev'><small>citation &middot; https://doi.org/10.1145/362007.362035</small>
+Earley, J. (1970). An efficient context-free parsing algorithm. Communications of the ACM 13(2): 94-102. doi:10.1145/362007.362035</div>
+<p><b>Suggested fix.</b> Communications ACM 13(2): 94-102.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#c27c0e">M Minor error</span>
+ <small>consistency &middot; Presentation &middot; References and secs. 6, 6.2, 6.3: Bresnan and Kaplan 1982</small>
+ <h3 style="margin:.4em 0">The LFG chapter&#x27;s authors are given in reverse order: it is Kaplan and Bresnan (1982)</h3>
+<div class='ev'><small>quote &middot; References</small>
+&quot;Bresnan, J. and Kaplan, R. 1982 Lexical-Functional Grammar: A Formal System for Grammatical Representation. The Mental Representation of Grammatical Relations. MIT Press ...: 173-281.&quot;</div>
+<div class='ev'><small>citation &middot; https://pargram.w.uib.no/?p=52</small>
+Kaplan, R. M. and Bresnan, J. (1982). Lexical-Functional Grammar: A formal system for grammatical representation. In J. Bresnan (ed.), The Mental Representation of Grammatical Relations, MIT Press, 173-281.</div>
+<p><b>Suggested fix.</b> Kaplan, R. and Bresnan, J. 1982, and &#x27;Kaplan and Bresnan 1982&#x27; in the text.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#5d7385">N Correct, with note</span>
+ <small>consistency &middot; Presentation &middot; References: Carbonell and Tomita 1986</small>
+ <h3 style="margin:.4em 0">The Carbonell and Tomita chapter is dated 1986; the volume appeared in 1987</h3>
+<div class='ev'><small>quote &middot; References</small>
+&quot;Carbonell, J.G. and Tomita, M. 1986 Knowledge-Based Machine Translation, the CMU Approach. Machine Translation: Theoretical and Methodological Issues. Cambridge University Press.&quot;</div>
+<div class='ev'><small>citation &middot; https://aclanthology.org/www.mt-archive.info/70/Nirenburg-1987-TOC.htm</small>
+Nirenburg, S. (ed.) (1987). Machine Translation: Theoretical and Methodological Issues. Cambridge University Press; contains Carbonell and Tomita, &#x27;Knowledge-based machine translation, the CMU approach&#x27;.</div>
+<p><b>Suggested fix.</b> Date the entry 1987 (or mark it &#x27;in press&#x27; if it was not yet published when the paper was submitted), and add the editor.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#8a8f98">U Unverifiable</span>
+ <small>consistency &middot; Supporting &middot; Sec. 8</small>
+ <h3 style="margin:.4em 0">The timings for the on-line parser (1-3 s CPU per sentence, about 800 rules) are reported without data</h3>
+<div class='ev'><small>quote &middot; Sec. 8</small>
+&quot;The parser takes about 1-3 seconds CPU time per sentence on a Symbolics 3600 with about 800 grammar rules&quot;</div>
+<div class='ev'><small>text &middot; Whole paper</small>
+No table, figure or source for these timings appears in the paper, and none could be found elsewhere.</div>
+<p><b>Suggested fix.</b> Report the sentences and timings, or cite where they are.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<div class="card"><span class="b" style="background:#8a8f98">- No verdict</span>
+ <small>integrity &middot; Supporting &middot; Sec. 5, Figs. 5.1 and 5.4; the companion paper</small>
+ <h3 style="margin:.4em 0">No match to a seeded random-number generator was found in the paper&#x27;s data</h3>
+<div class='ev'><small>text &middot; Screen of figure readings, threshold 1e-12</small>
+No source data, supplementary tables or data deposits exist for this 1987 paper. The two PDFs contain no machine-readable data series. The 39 points of Fig. 5.1 and the 13 points of Fig. 5.4, read off the figures, were screened against common seeded generators (NumPy and Python, uniform and normal streams) at the chosen threshold of 1e-12. No match was found at any strength. Values read off a plot are coarse, so a match could only have been found if it were very strong; a clean result is not proof that data are genuine.</div>
+<p><b>Suggested fix.</b> None needed.</p>
+<small>Judged by: Claude (automated check of 16 December 2026); not reviewed by a person</small></div>
+<h2>Limits of this report</h2><ul><li>The paper is a scan: figures and trace frames were read from 300 dpi page images. Where a reading is uncertain, the finding says so.</li><li>Checked against the companion paper you supplied (Tomita 1985, IJCAI-85): the shared grammar, parsing table, worked examples and coverage claims. Findings that concern only the companion paper are not listed here.</li><li>Every worked example was re-run independently: the grammars and tables of Figs. 2.1-2.2 and sec. 4.2, the parse counts (5, 14, 1 and 1), and every printed trace frame in secs. 4.1-4.3. Except for the frames and listing reported above, they all match.</li><li>References checked against public records: Aho and Johnson 1974, Church and Patil 1982, Pereira 1985, Shieber 1983, Shieber 1984, Kay 1984 and Tennant et al. 1983 are correct as printed. Not checked: Aho and Ullman 1972 and 1977, DeRemer 1969 and 1971, Hayes et al. 1986, Shieber 1985, Tomita 1984, 1985, 1986a and 1986b, Winograd 1983 and Woods 1970.</li><li>Whether each cited work says what the paper attributes to it was not checked, except for the companion paper.</li><li>The integrity screen covers only the generators and seeds it searches. Data from unseeded generators cannot be found this way, and values read off a plot are too coarse for weak matches to show. It says nothing about intent.</li><li>The timings in sec. 5 (DEC-20, MacLisp) and sec. 8 (Symbolics 3600) cannot be reproduced from the paper.</li></ul>
+<h2>Verdict scale</h2><table><tr><td><span class='b' style='background:#1a7f4b'>C</span> Correct</td><td>Re-derived independently and matches exactly.</td></tr><tr><td><span class='b' style='background:#5d7385'>N</span> Correct, with note</td><td>Correct in substance; wording or framing is loose.</td></tr><tr><td><span class='b' style='background:#c27c0e'>M</span> Minor error</td><td>Wrong as printed, but intent recoverable and no conclusion depends on it.</td></tr><tr><td><span class='b' style='background:#d4570f'>O</span> Overstated</td><td>Broader than the paper&#x27;s own argument or data supports.</td></tr><tr><td><span class='b' style='background:#c8102e'>D</span> Does not follow</td><td>Does not follow from what precedes it or from the evidence offered.</td></tr><tr><td><span class='b' style='background:#7a1440'>X</span> Contradicted</td><td>The paper&#x27;s own figures, a companion paper or the cited source state the opposite.</td></tr><tr><td><span class='b' style='background:#8a8f98'>U</span> Unverifiable</td><td>Cannot be checked from the paper and reachable sources. Not an accusation.</td></tr><tr><td><span class='b' style='background:#4b2a8a'>G</span> Generated data presented as measured</td><td>A seeded generator reproduces the printed values, the chance of coincidence is at or below the threshold you chose, and no disclosure was found. Says nothing about intent.</td></tr></table></body></html>
