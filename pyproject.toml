@@ -15,3 +15,6 @@ hobgoblin = "hobgoblin.__main__:main"
 
 [tool.setuptools]
 packages = ["hobgoblin"]
+
+[tool.setuptools.package-data]
+hobgoblin = ["examples.json"]

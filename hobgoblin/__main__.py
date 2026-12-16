@@ -3,6 +3,7 @@
   hobgoblin request [--name NAME] [--paper TITLE] [--doi DOI]   ask for access (opens a form)
   hobgoblin config [--server URL] [--token T] [--model M] [--model-key K | --no-model-key]
   hobgoblin whoami
+  hobgoblin example [NAME] [--fetch]                         repeat a worked example
   hobgoblin check PAPER.pdf [--consistency] [--integrity] [--threshold T] [--data FILE ...]
   hobgoblin status JOB
   hobgoblin fetch JOB [--out DIR]
@@ -83,6 +84,9 @@ def main(argv=None) -> int:
     cf.add_argument("--model-key", help="your own Anthropic API key: your checks run on it and you pay")
     cf.add_argument("--no-model-key", action="store_true", help="forget your model key; the service pays")
     sub.add_parser("whoami", help="check that your address and token work")
+    ex = sub.add_parser("example", help="repeat one of the worked examples in GETTING-STARTED.md")
+    ex.add_argument("name", nargs="?")
+    ex.add_argument("--fetch", action="store_true", help="only download and verify the files")
     ui = sub.add_parser("ui", help="a local web page for submitting papers")
     ui.add_argument("--port", type=int, default=8700)
     a = ap.parse_args(argv)
@@ -114,6 +118,26 @@ def main(argv=None) -> int:
         from .ui import run
         run(None, a.port, a.server)
         return 0
+    if a.cmd == "example":
+        from . import examples
+        if not a.name:
+            for k, v in examples.SPEC["examples"].items():
+                print(f"  {k:<10} {v['title']}")
+            print("Run: hobgoblin example NAME")
+            return 0
+        if a.name not in examples.SPEC["examples"]:
+            raise SystemExit(f"No example {a.name!r}. Run 'hobgoblin example' to list them.")
+        d = Path(f"hobgoblin-example-{a.name}")
+        print(f"Example {a.name}: files in {d}/")
+        ex = examples.fetch(a.name, d)
+        if a.fetch:
+            return 0
+        a.cmd, a.paper, a.data = "check", d / ex["paper"]["name"], [d / f["name"] for f in ex["data"]]
+        a.threshold, a.no_wait, a.out = ex["threshold"], False, d / "report"
+        for k in ("consistency", "integrity"):
+            setattr(a, k, k in ex["checks"] and len(ex["checks"]) == 1)
+        print(f"Checking with the example's settings: checks {', '.join(ex['checks'])}, threshold {ex['threshold']:g}")
+
     c = Client(a.server)
     try:
         if a.cmd == "whoami":
@@ -148,6 +172,11 @@ def main(argv=None) -> int:
                     break
                 time.sleep(10)
             save(c, job["id"], a.out or Path(f"hobgoblin-{a.paper.stem}"))
+            if getattr(a, "name", None) and a.out and a.out.parent.name == f"hobgoblin-example-{a.name}":
+                from . import examples
+                print(examples.compare(json.loads((a.out / "result.json").read_text()),
+                                       examples.reference(a.name)))
+                print(f"Our reference report: https://github.com/JamesRothering/Hobgoblin/tree/main/examples/{a.name}/reference")
     except ServiceError as e:
         raise SystemExit(f"The service refused: {e}")
     return 0

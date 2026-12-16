@@ -1,0 +1,27 @@
+{
+ "base": "https://raw.githubusercontent.com/JamesRothering/Hobgoblin/main/examples",
+ "examples": {
+  "tomita": {
+   "title": "Tomita 1987: a consistency check of a worked-example-heavy paper, against its 1985 companion",
+   "paper": {"name": "Tomita-second-J87-1004.pdf",
+             "url": "https://aclanthology.org/J87-1004.pdf",
+             "sha256": "2f083cbd1499b30fb9ec495e8e832e7f723d5fafaef22965a646bfc23da5ca82"},
+   "data": [{"name": "Tomita-first-0149.pdf",
+             "url": "https://ijcai.org/proceedings/1985/0149.pdf",
+             "sha256": "52254185e61a09399681542222b5f7f80b73212bd34e25c2dbe54448061249fa"}],
+   "checks": ["consistency", "integrity"],
+   "threshold": 1e-12
+  },
+  "plos-rng": {
+   "title": "Shahidi 2026 (PLOS One): an integrity check of data that match a seeded random-number generator",
+   "paper": {"name": "Shahidi-2026-PLOS-One-e0344573.pdf",
+             "url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0344573&type=printable",
+             "sha256": "e599d11308201cd1a341c3546f3545264deb2f4b9766cafcaa39d79ae351d35b"},
+   "data": [{"name": "MLSS-Full-Data.xlsx",
+             "url": "https://zenodo.org/api/records/17702665/files/MLSS-Full%20Data.xlsx/content",
+             "sha256": "5563e24001141846fafda7b7ae9c8d0ba00911da99d804a9f1c3cf6c24017281"}],
+   "checks": ["consistency", "integrity"],
+   "threshold": 1e-12
+  }
+ }
+}

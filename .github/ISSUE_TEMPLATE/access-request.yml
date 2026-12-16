@@ -6,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Hobgoblin is **pre-alpha**. The client in this repository does nothing on its own: the checks run on a
+        Hobgoblin is **pre-alpha**, and anyone may apply as a tester. Testers are expected to give feedback on
+        their reports. The client in this repository does nothing on its own: the checks run on a
         Hobgoblin service, and you need an address and a token for it. Fill this in and I'll open access for you.
 
         **This issue is public.** Don't put a token, an API key or an unpublished paper here. Describe the paper;
@@ -77,6 +78,10 @@ body:
       label: Please confirm
       options:
         - label: I understand Hobgoblin is pre-alpha and its reports may be wrong.
+          required: true
+        - label: >-
+            As a pre-alpha tester, I'll give feedback on each report: what was wrong, missed or unclear
+            (in a new issue, or in reply to this one).
           required: true
         - label: >-
             I understand that my paper, my data files and the report go to the Hobgoblin service and are kept

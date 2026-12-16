@@ -1,0 +1,453 @@
+{
+ "paper": {
+  "title": "An Efficient Augmented-Context-Free Parsing Algorithm",
+  "authors": "Masaru Tomita",
+  "sha256": "2f083cbd1499b30fb9ec495e8e832e7f723d5fafaef22965a646bfc23da5ca82"
+ },
+ "checks": [
+  "consistency",
+  "integrity"
+ ],
+ "threshold": 1e-12,
+ "threshold_source": "user",
+ "findings": [
+  {
+   "id": "F01",
+   "check": "consistency",
+   "verdict": "D",
+   "scope": "Supporting",
+   "where": "Sec. 4.1, final parse forest listing (p. 38)",
+   "title": "The final parse forest listing contradicts the trace it summarises: as printed it encodes 2 of the 5 parses",
+   "evidence": [
+    {
+     "kind": "figure",
+     "text": "Printed listing: \"22 [NP (13 20)]\" and \"25 [S (1 24) (15 22) (7 23)]\".",
+     "source": "Sec. 4.1, p. 38, final parse forest"
+    },
+    {
+     "kind": "computation",
+     "text": "Re-running the trace with the grammar of Fig. 2.1 and the table of Fig. 2.2: node 22 (NP over 'a man in the park with a telescope') has two alternatives, (13 20) and (5 23); node 25 has (1 24), (15 20) and (7 23). The printed (15 22) would need a rule S -> S NP, which the grammar does not have. The printed forest yields 2 valid trees; the trace yields 5, the number the paper claims.",
+     "source": "Independent re-derivation of the sec. 4.1 trace"
+    }
+   ],
+   "fix": "Print 22 [NP (13 20) (5 23)] and 25 [S (1 24) (15 20) (7 23)].",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F02",
+   "check": "consistency",
+   "verdict": "O",
+   "scope": "Core",
+   "where": "Abstract; sec. 1",
+   "title": "The paper says the algorithm handles arbitrary context-free grammars; the author's companion paper says it does not terminate on cyclic ones",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"it can handle arbitrary context-free grammars, including ambiguous grammars\"",
+     "source": "Abstract (also sec. 1)"
+    },
+    {
+     "kind": "quote",
+     "text": "\"capable of handling arbitrary non-cyclic context-free grammars\" and \"If a grammar is cyclic, our algorithm never terminates\"",
+     "source": "Tomita (1985), IJCAI-85, the companion paper supplied with this one"
+    }
+   ],
+   "fix": "Restore the qualifier: \"arbitrary non-cyclic context-free grammars\".",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F03",
+   "check": "consistency",
+   "verdict": "X",
+   "scope": "Supporting",
+   "where": "Sec. 8 vs Fig. 5.1",
+   "title": "Sec. 8 says speed is not much affected by sentence length 'as discussed in section 5'; the paper's own Fig. 5.1 shows parsing time rising steeply with length",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"This speed does not seem to be affected very much by the length of sentence or the size of grammar, as discussed in section 5.\"",
+     "source": "Sec. 8"
+    },
+    {
+     "kind": "figure",
+     "text": "Fig. 5.1 (\"Parsing time and sentence length\"), read at 300 dpi: about 0.1-1.7 s for sentences under 10 words, about 3.3-8.7 s for sentences of 22-34 words.",
+     "source": "Fig. 5.1, p. 42"
+    },
+    {
+     "kind": "computation",
+     "text": "From 39 points read off Fig. 5.1: mean parsing time 0.83 s for sentences of 1-9 words (11 points) and 6.05 s for 22-34 words (10 points), about 7 times higher. Section 5 itself does not say that time is unaffected by length.",
+     "source": "Readings of Fig. 5.1"
+    }
+   ],
+   "fix": "Drop the cross-reference to section 5, or supply the data for the on-line parser that sec. 8 describes.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F04",
+   "check": "consistency",
+   "verdict": "D",
+   "scope": "Supporting",
+   "where": "Sec. 5, Fig. 5.5",
+   "title": "Fig. 5.5 is captioned and cited as parsing time, but plots stack size; the conclusion about time has no timing data behind it",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"Figure 5.5 shows the relationship between the parsing time and the ambiguity of a sentence\" ... \"It is concluded that our algorithm can parse (and produce a forest for) a very ambiguous sentence with a million possible parses in a reasonable time.\"",
+     "source": "Sec. 5"
+    },
+    {
+     "kind": "figure",
+     "text": "Caption \"Parsing time and ambiguity.\"; y-axis \"Size of GS Stack (the number of vertices)\", 0-600.",
+     "source": "Fig. 5.5, p. 43"
+    }
+   ],
+   "fix": "Supply the timing data, or recaption the figure and restate the conclusion in terms of stack size.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F05",
+   "check": "consistency",
+   "verdict": "O",
+   "scope": "Supporting",
+   "where": "Sec. 5, Fig. 5.4",
+   "title": "\"Almost O(log n) space\" is not what Fig. 5.4 shows: forest size grows faster than log n, about as (log n)^2",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"The result shows that all possible parses can be represented in almost O(log n) space, where n is the number of possible parses in a sentence.\"",
+     "source": "Sec. 5"
+    },
+    {
+     "kind": "figure",
+     "text": "Fig. 5.4 read at 300 dpi (parses, nodes): (1, 30), (2, 60), (5, 100), (14, 145), (42, 190), (132, 245), (429, 300), (1430, 365), (4862, 435), (16796, 505), (58786, 580), (208012, 665), (742900, 750). The step between points rises from about 40 to 85 nodes while log n rises by a near-constant step, so the curve bends upward on the log axis.",
+     "source": "Fig. 5.4, p. 42"
+    },
+    {
+     "kind": "computation",
+     "text": "Rebuilding the forests for the paper's sentence schema with 0-12 prepositional phrases (1 to 742,900 parses) gives sizes 8, 16, 26, 38, 52, 68, 86, 106, 128, 152, 178, 206, 236: constant second differences, so size is quadratic in the number of phrases, i.e. about (log n)^2. On the points read from the figure, a quadratic in log n leaves 98% less residual than a straight line.",
+     "source": "Independent re-derivation"
+    }
+   ],
+   "fix": "Say that forest size grows roughly as (log n)^2, i.e. polynomially in sentence length.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F06",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Fig. 2.3 (stack list), last two rows",
+   "title": "Two rows of the stack list show a stack the parsing table cannot produce",
+   "evidence": [
+    {
+     "kind": "figure",
+     "text": "Rows 13 and 14 read \"0 NP 2 *v 7 ... NP 11 *p 6\".",
+     "source": "Fig. 2.3, p. 33"
+    },
+    {
+     "kind": "computation",
+     "text": "In the table of Fig. 2.2, goto(7, NP) = 12, not 11, so an NP pushed on state 7 leads to 12. Re-running the parse after shifting 'with' gives two stacks \"0 NP 2 *v 7 NP 12 *p 6\" that are not printed, and none with \"7 NP 11\".",
+     "source": "Re-derivation from Figs. 2.1-2.2"
+    }
+   ],
+   "fix": "Change \"7 NP 11\" to \"7 NP 12\" in the last two rows.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F07",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Fig. 2.5 (graph-structured stack)",
+   "title": "Several edges in the graph-structured stack disagree with the parsing table",
+   "evidence": [
+    {
+     "kind": "figure",
+     "text": "Two NP edges are drawn from vertex 7 into a vertex labelled 6; the table gives goto(7, NP) = 12 (high confidence). A *v edge runs into an unlabelled vertex that feeds a *p edge (high confidence). The lower S-1 path is drawn into vertex 11 with no symbol vertex between, and the lower NP edge is drawn from vertex 11 (medium confidence: the scan is unclear there).",
+     "source": "Fig. 2.5, p. 34"
+    }
+   ],
+   "fix": "Relabel or redraw the listed edges to match the table in Fig. 2.2.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F08",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 3.1, Figs. 3.1-3.2",
+   "title": "The forests in Figs. 3.1-3.2 are drawn for 'in the apt(artment)', but the text says they represent 'in the park'",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"forest for the sentence I saw a man in the park with a telescope should be represented as in Figure 3.1\"",
+     "source": "Sec. 3.1"
+    },
+    {
+     "kind": "figure",
+     "text": "Leaf words drawn: \"I saw a man in the apt with a tel\".",
+     "source": "Figs. 3.1 and 3.2, p. 35"
+    }
+   ],
+   "fix": "Relabel the leaf \"apt\" as \"park\" (or change the text).",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F09",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 4.1 trace, second-to-last frame (p. 38)",
+   "title": "One trace frame shows S on state 0 going to state 8 with 'accept'; the table gives state 1",
+   "evidence": [
+    {
+     "kind": "figure",
+     "text": "Frame shows edge 0 -[25]-> 8 labelled \"[acc]\".",
+     "source": "Sec. 4.1, p. 38"
+    },
+    {
+     "kind": "computation",
+     "text": "In Fig. 2.2, goto(0, S) = 1, and state 8 has action re1 on '$', not acc. The next printed frame correctly shows 0 -[25]-> 1 with accept.",
+     "source": "Table of Fig. 2.2"
+    }
+   ],
+   "fix": "Draw the top edge into state 1.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F10",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 4.2 trace, frame after 'reduce 1' (p. 40)",
+   "title": "A trace frame draws node 10 on the stack but its forest listing stops at node 9",
+   "evidence": [
+    {
+     "kind": "figure",
+     "text": "Stack shows an edge labelled 10 from vertex 0 to vertex 1 ([error]); the listing beside it ends at \"9 [S (4 8)]\". Node 10 first appears in a later listing.",
+     "source": "Sec. 4.2, p. 40"
+    }
+   ],
+   "fix": "Add \"10 [S (5 8)]\" to the listing in that frame.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F11",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 4 vs sec. 4.1",
+   "title": "Sec. 4 introduces the first example as 'in the apartment'; sec. 4.1 traces 'in the park'",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"The first example, using the sentence I saw a man in the apartment with a telescope\"",
+     "source": "Sec. 4"
+    },
+    {
+     "kind": "quote",
+     "text": "\"and the sentence I saw a man in the park with a telescope\"",
+     "source": "Sec. 4.1"
+    }
+   ],
+   "fix": "Use one sentence in both places.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F12",
+   "check": "consistency",
+   "verdict": "N",
+   "scope": "Presentation",
+   "where": "Sec. 2.1, text after Fig. 2.3",
+   "title": "\"The rest of the sentence\" is quoted as 'the telescope'; the sentence ends 'a telescope'",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"these 14 processes in Figure 2.3 will parse the rest of the sentence the telescope 14 times\"",
+     "source": "Sec. 2.1"
+    },
+    {
+     "kind": "quote",
+     "text": "Fig. 2.3 caption: \"I saw a man on the bed in the apartment with a telescope\"",
+     "source": "Fig. 2.3"
+    }
+   ],
+   "fix": "\"the rest of the sentence, a telescope,\"",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F13",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 6.3",
+   "title": "'Tomita and Carbonell (1986)' matches no reference-list entry; the list has 'Carbonell and Tomita 1986', which sec. 8 cites in that order",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"discussed further in Tomita and Carbonell (1986)\"",
+     "source": "Sec. 6.3"
+    },
+    {
+     "kind": "quote",
+     "text": "\"CMU's machine translation project (Carbonell and Tomita 1986)\"; reference list: \"Carbonell, J.G. and Tomita, M. 1986 Knowledge-Based Machine Translation, the CMU Approach.\"",
+     "source": "Sec. 8; References"
+    },
+    {
+     "kind": "text",
+     "text": "Either the author order is reversed for the listed work, or a different Tomita and Carbonell 1986 work is meant and missing from the list. The paper does not let a reader tell which.",
+     "source": "Comparison of in-text citations with the reference list"
+    }
+   ],
+   "fix": "Cite as 'Carbonell and Tomita (1986)' if the listed work is meant; otherwise add the intended entry.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F14",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "Sec. 3.2; sec. 8",
+   "title": "In-text 'Tomita 1986' is ambiguous: the reference list has 1986a and 1986b",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"Recently, the author (Tomita 1986) suggested a technique to disambiguate a sentence\" (sec. 3.2) and \"acoustic/phonetic level recognition (Tomita 1986)\" (sec. 8)",
+     "source": "Secs. 3.2 and 8"
+    },
+    {
+     "kind": "quote",
+     "text": "\"Tomita, M. 1986a Sentence Disambiguation by Asking ...\"; \"Tomita, M. 1986b An Efficient Word Lattice Parsing Algorithm for Continuous Speech Recognition ...\"",
+     "source": "References"
+    }
+   ],
+   "fix": "Sec. 3.2: Tomita 1986a; sec. 8: Tomita 1986b.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F15",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "References: Earley 1970",
+   "title": "Earley (1970) is given as Communications ACM 6(8); it is 13(2)",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"Earley, J. 1970 An Efficient Context-Free Parsing Algorithm. Communications ACM 6(8): 94-102.\"",
+     "source": "References"
+    },
+    {
+     "kind": "citation",
+     "text": "Earley, J. (1970). An efficient context-free parsing algorithm. Communications of the ACM 13(2): 94-102. doi:10.1145/362007.362035",
+     "source": "https://doi.org/10.1145/362007.362035"
+    }
+   ],
+   "fix": "Communications ACM 13(2): 94-102.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F16",
+   "check": "consistency",
+   "verdict": "M",
+   "scope": "Presentation",
+   "where": "References and secs. 6, 6.2, 6.3: Bresnan and Kaplan 1982",
+   "title": "The LFG chapter's authors are given in reverse order: it is Kaplan and Bresnan (1982)",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"Bresnan, J. and Kaplan, R. 1982 Lexical-Functional Grammar: A Formal System for Grammatical Representation. The Mental Representation of Grammatical Relations. MIT Press ...: 173-281.\"",
+     "source": "References"
+    },
+    {
+     "kind": "citation",
+     "text": "Kaplan, R. M. and Bresnan, J. (1982). Lexical-Functional Grammar: A formal system for grammatical representation. In J. Bresnan (ed.), The Mental Representation of Grammatical Relations, MIT Press, 173-281.",
+     "source": "https://pargram.w.uib.no/?p=52"
+    }
+   ],
+   "fix": "Kaplan, R. and Bresnan, J. 1982, and 'Kaplan and Bresnan 1982' in the text.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F17",
+   "check": "consistency",
+   "verdict": "N",
+   "scope": "Presentation",
+   "where": "References: Carbonell and Tomita 1986",
+   "title": "The Carbonell and Tomita chapter is dated 1986; the volume appeared in 1987",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"Carbonell, J.G. and Tomita, M. 1986 Knowledge-Based Machine Translation, the CMU Approach. Machine Translation: Theoretical and Methodological Issues. Cambridge University Press.\"",
+     "source": "References"
+    },
+    {
+     "kind": "citation",
+     "text": "Nirenburg, S. (ed.) (1987). Machine Translation: Theoretical and Methodological Issues. Cambridge University Press; contains Carbonell and Tomita, 'Knowledge-based machine translation, the CMU approach'.",
+     "source": "https://aclanthology.org/www.mt-archive.info/70/Nirenburg-1987-TOC.htm"
+    }
+   ],
+   "fix": "Date the entry 1987 (or mark it 'in press' if it was not yet published when the paper was submitted), and add the editor.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "F18",
+   "check": "consistency",
+   "verdict": "U",
+   "scope": "Supporting",
+   "where": "Sec. 8",
+   "title": "The timings for the on-line parser (1-3 s CPU per sentence, about 800 rules) are reported without data",
+   "evidence": [
+    {
+     "kind": "quote",
+     "text": "\"The parser takes about 1-3 seconds CPU time per sentence on a Symbolics 3600 with about 800 grammar rules\"",
+     "source": "Sec. 8"
+    },
+    {
+     "kind": "text",
+     "text": "No table, figure or source for these timings appears in the paper, and none could be found elsewhere.",
+     "source": "Whole paper"
+    }
+   ],
+   "fix": "Report the sentences and timings, or cite where they are.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  },
+  {
+   "id": "I01",
+   "check": "integrity",
+   "verdict": null,
+   "scope": "Supporting",
+   "where": "Sec. 5, Figs. 5.1 and 5.4; the companion paper",
+   "title": "No match to a seeded random-number generator was found in the paper's data",
+   "evidence": [
+    {
+     "kind": "text",
+     "text": "No source data, supplementary tables or data deposits exist for this 1987 paper. The two PDFs contain no machine-readable data series. The 39 points of Fig. 5.1 and the 13 points of Fig. 5.4, read off the figures, were screened against common seeded generators (NumPy and Python, uniform and normal streams) at the chosen threshold of 1e-12. No match was found at any strength. Values read off a plot are coarse, so a match could only have been found if it were very strong; a clean result is not proof that data are genuine.",
+     "source": "Screen of figure readings, threshold 1e-12"
+    }
+   ],
+   "fix": "None needed.",
+   "author": "Claude (automated check of 16 December 2026); not reviewed by a person"
+  }
+ ],
+ "limits": [
+  "The paper is a scan: figures and trace frames were read from 300 dpi page images. Where a reading is uncertain, the finding says so.",
+  "Checked against the companion paper you supplied (Tomita 1985, IJCAI-85): the shared grammar, parsing table, worked examples and coverage claims. Findings that concern only the companion paper are not listed here.",
+  "Every worked example was re-run independently: the grammars and tables of Figs. 2.1-2.2 and sec. 4.2, the parse counts (5, 14, 1 and 1), and every printed trace frame in secs. 4.1-4.3. Except for the frames and listing reported above, they all match.",
+  "References checked against public records: Aho and Johnson 1974, Church and Patil 1982, Pereira 1985, Shieber 1983, Shieber 1984, Kay 1984 and Tennant et al. 1983 are correct as printed. Not checked: Aho and Ullman 1972 and 1977, DeRemer 1969 and 1971, Hayes et al. 1986, Shieber 1985, Tomita 1984, 1985, 1986a and 1986b, Winograd 1983 and Woods 1970.",
+  "Whether each cited work says what the paper attributes to it was not checked, except for the companion paper.",
+  "The integrity screen covers only the generators and seeds it searches. Data from unseeded generators cannot be found this way, and values read off a plot are too coarse for weak matches to show. It says nothing about intent.",
+  "The timings in sec. 5 (DEC-20, MacLisp) and sec. 8 (Symbolics 3600) cannot be reproduced from the paper."
+ ],
+ "request": {
+  "id": "HSjKe3VBp53oqO_RRCmKkvCo",
+  "paper": "Tomita-second-J87-1004.pdf",
+  "checks": [
+   "consistency",
+   "integrity"
+  ],
+  "threshold": 1e-12,
+  "model": null,
+  "created": "2026-12-16T00:19:03Z"
+ }
+}

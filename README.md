@@ -2,6 +2,8 @@
 
 > **Pre-alpha: you need to ask me before you can use it.** This repository is only the client. The checks run on the Hobgoblin service, and the client does nothing until I give you access to it.
 >
+> **Anyone may apply, as a pre-alpha tester.** In return for access, you're expected to tell me how the reports did: what was wrong, what was missed, what was unclear. Open an issue for each check, or reply to your access request. That feedback is how Hobgoblin improves.
+>
 > 1. **Ask.** Fill in the [access request form](https://github.com/JamesRothering/Hobgoblin/issues/new?template=access-request.yml) (or run `hobgoblin request`). It asks who you are and which paper you want to check.
 > 2. **Wait for my email.** If I accept, I'll send you a service address and a token of your own. Your token is never posted publicly.
 > 3. **Set up and check.** Run `hobgoblin config --server ADDRESS --token TOKEN`, then `hobgoblin check paper.pdf`.
@@ -56,6 +58,7 @@ hobgoblin check paper.pdf                       # both checks
 hobgoblin check paper.pdf --consistency         # one check only
 hobgoblin check paper.pdf --threshold 1e-12 --data table1.csv supplement.xlsx
 hobgoblin ui                                    # the same, from a web page on your own machine, with Settings
+hobgoblin example tomita                        # repeat one of our worked examples and compare (see examples/)
 ```
 
 The report is saved as `hobgoblin-<paper>/report.html`. Open it in a browser or print it to PDF. The same results are saved as `result.json`. A check can take a while. Use `--no-wait` to submit a paper and `hobgoblin fetch <job>` to collect the report later.
