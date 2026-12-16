@@ -57,15 +57,6 @@ body:
       options:
         - label: "Consistency: do the worked examples, tables, figures, claims and citations agree?"
         - label: "Integrity: are any data values the output of a seeded random-number generator?"
-  - type: dropdown
-    id: model
-    attributes:
-      label: Who pays for the model?
-      options:
-        - The service's model (free while Hobgoblin is pre-alpha)
-        - My own Anthropic API key (set in hobgoblin config or the Settings page)
-    validations:
-      required: true
   - type: input
     id: contact
     attributes:
@@ -85,7 +76,7 @@ body:
           required: true
         - label: >-
             I understand that my paper, my data files and the report go to the Hobgoblin service and are kept
-            and used to analyse, fix and improve Hobgoblin, whoever's model runs the check.
+            and used to analyse, fix and improve Hobgoblin.
           required: true
         - label: I have the right to upload this paper and its data for checking.
           required: true

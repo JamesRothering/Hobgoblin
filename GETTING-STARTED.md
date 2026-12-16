@@ -36,7 +36,6 @@ The form opens with your name and paper filled in. It asks for:
 | The paper you want to check | *An Efficient Augmented-Context-Free Parsing Algorithm*, https://aclanthology.org/J87-1004/ |
 | Is the paper published? | Published |
 | Checks you want | Consistency and Integrity |
-| Who pays for the model? | The service's model |
 | Where should I send your address and token? | empty: the email on your GitHub profile |
 
 You also confirm that Hobgoblin is pre-alpha, that you'll give feedback on each report as a tester, that your paper, data and report are kept and used to improve Hobgoblin, and that you have the right to upload the paper.
@@ -66,7 +65,6 @@ Saved to /home/ada/.config/hobgoblin/config.json (readable only by you).
   server     https://203-0-113-10.sslip.io
   token      hg_EXA...0000
   model      the service's default
-  model key  none: the service pays for the model
 $ hobgoblin whoami
 Connected to https://203-0-113-10.sslip.io as ada-example.
 ```
@@ -75,7 +73,7 @@ If you'd rather use a web page, run `hobgoblin ui` and open **Settings**:
 
 ![The Settings page](docs/getting-started/settings.png)
 
-**Optional: your own model.** To run your checks on your own Anthropic API key and pay for the model yourself, run `hobgoblin config --model-key sk-ant-...`, or fill in the key on the Settings page. Add `--model claude-opus-5-5` to choose the model. Your key goes to the service with each check, is used for that check only, and is never stored there.
+**Optional: the model.** Add `--model claude-opus-5-5` to choose the model that runs your checks. While Hobgoblin is pre-alpha, the service pays for it.
 
 ## 4. Get the paper
 
@@ -236,4 +234,4 @@ Your findings will be worded differently, because each run writes them afresh. O
 
 ## What happens to your paper
 
-Your paper, data files and report go to the Hobgoblin service. They are kept and used to analyse Hobgoblin's results, fix bugs and improve it, whoever's model runs the check. Don't check anything you aren't free to share.
+Your paper, data files and report go to the Hobgoblin service. They are kept and used to analyse Hobgoblin's results, fix bugs and improve it. Don't check anything you aren't free to share.

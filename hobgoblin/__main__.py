@@ -1,7 +1,7 @@
 """Hobgoblin: check a scholarly paper for consistency and integrity.
 
   hobgoblin request [--name NAME] [--paper TITLE] [--doi DOI]   ask for access (opens a form)
-  hobgoblin config [--server URL] [--token T] [--model M] [--model-key K | --no-model-key]
+  hobgoblin config [--server URL] [--token T] [--model M]
   hobgoblin whoami
   hobgoblin example [NAME] [--fetch]                         repeat a worked example
   hobgoblin check PAPER.pdf [--consistency] [--integrity] [--threshold T] [--data FILE ...]
@@ -81,8 +81,6 @@ def main(argv=None) -> int:
     cf.add_argument("--server", dest="cfg_server", help="the service address you were sent")
     cf.add_argument("--token", help="the token you were sent")
     cf.add_argument("--model", help="model to run your checks, e.g. claude-opus-5-5 (default: the service's)")
-    cf.add_argument("--model-key", help="your own Anthropic API key: your checks run on it and you pay")
-    cf.add_argument("--no-model-key", action="store_true", help="forget your model key; the service pays")
     sub.add_parser("whoami", help="check that your address and token work")
     ex = sub.add_parser("example", help="repeat one of the worked examples in GETTING-STARTED.md")
     ex.add_argument("name", nargs="?")
@@ -101,17 +99,15 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "config":
         cfg = load_config()
-        given = {"server": a.cfg_server or a.server, "token": a.token, "model": a.model, "model_key": a.model_key}
+        given = {"server": a.cfg_server or a.server, "token": a.token, "model": a.model}
         cfg.update({k: v for k, v in given.items() if v})
-        if a.no_model_key:
-            cfg.pop("model_key", None)
-        if any(given.values()) or a.no_model_key:
+        cfg.pop("model_key", None)      # your own API key is no longer used
+        if any(given.values()):
             print(f"Saved to {save_config(cfg)} (readable only by you).")
         show = lambda v: (v[:6] + "..." + v[-4:]) if v and len(v) > 12 else (v or "")
         print(f"  server     {cfg.get('server', '(not set: run hobgoblin request)')}\n"
               f"  token      {show(cfg.get('token')) or '(not set)'}\n"
-              f"  model      {cfg.get('model') or DEFAULT_MODEL}\n"
-              f"  model key  {show(cfg.get('model_key')) or 'none: the service pays for the model'}")
+              f"  model      {cfg.get('model') or DEFAULT_MODEL}")
         return 0
 
     if a.cmd == "ui":       # starts even when nothing is set up, so you can enter your settings there

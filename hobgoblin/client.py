@@ -12,7 +12,7 @@ CHECKS = ("consistency", "integrity")
 REPO = "https://github.com/JamesRothering/Hobgoblin"
 CONFIG = Path(os.environ.get("HOBGOBLIN_CONFIG") or
               Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "hobgoblin" / "config.json")
-SETTINGS = ("server", "token", "model", "model_key")
+SETTINGS = ("server", "token", "model")
 NO_SERVER = ("Hobgoblin needs a service address and a token, and you get them by asking.\n"
              "Run 'hobgoblin request' to open an access request, then 'hobgoblin config' with what you're sent.")
 
@@ -25,7 +25,7 @@ def load_config() -> dict:
 
 
 def save_config(cfg: dict) -> Path:
-    """Saved readable only by you: it holds your token and any model key."""
+    """Saved readable only by you: it holds your token."""
     CONFIG.parent.mkdir(parents=True, exist_ok=True)
     tmp = CONFIG.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -52,7 +52,6 @@ class Client:
         self.base = server.rstrip("/") + "/v1"
         self.token = token if token is not None else os.environ.get("HOBGOBLIN_TOKEN") or cfg.get("token")
         self.model = os.environ.get("HOBGOBLIN_MODEL") or cfg.get("model")
-        self.model_key = os.environ.get("HOBGOBLIN_MODEL_KEY") or cfg.get("model_key")
         self.timeout = timeout
 
     def _call(self, path: str, body: dict | None = None, raw: bool = False):
@@ -61,8 +60,6 @@ class Client:
                                      headers={"Content-Type": "application/json"})
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
-        if data and path == "/jobs" and self.model_key:     # your own key, for this job only
-            req.add_header("X-Model-Key", self.model_key)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 payload = r.read()

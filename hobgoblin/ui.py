@@ -1,5 +1,5 @@
 """A local web page for submitting papers and for your settings. It runs on your machine
-and talks to the service for you, so your token and model key never reach the browser."""
+and talks to the service for you, so your token never reaches the browser."""
 from __future__ import annotations
 
 import json
@@ -18,8 +18,8 @@ input[type=text],input[type=password],input[type=url]{width:100%;font-size:15px;
 button{font-size:16px;padding:.4em 1.2em}small{color:#666}#msg{white-space:pre-wrap;background:#f6f6f6;padding:.6em}
 .nav a{margin-right:.2em}</style></head><body>
 <h1>Settings</h1>""" + NAV + """
-<p>Saved on this machine only, readable only by you. Your token and model key are never shown here
-and never sent to this page: leave a box empty to keep what's saved.</p>
+<p>Saved on this machine only, readable only by you. Your token is never shown here
+and never sent to this page: leave the box empty to keep what's saved.</p>
 <form id="f">
 <fieldset><legend>Access</legend>
 <label>Service address <small>(you're sent this when your access request is accepted)</small>
@@ -29,25 +29,20 @@ and never sent to this page: leave a box empty to keep what's saved.</p>
 <fieldset><legend>Model <small>(optional)</small></legend>
 <label>Model to run your checks <small>e.g. claude-opus-5-5; empty for the service's default</small>
 <input type="text" id="model"></label>
-<label>Your own Anthropic API key <small id="key-now"></small>
-<small>If you set one, your checks run on your key and you pay for the model. It goes to the service
-with each check, is used for that check only, and is never stored there.</small>
-<input type="password" id="model_key" autocomplete="off"></label>
-<label><input type="checkbox" id="forget"> Forget my model key (the service pays)</label>
 </fieldset>
 <button>Save</button> <button type="button" id="test">Test connection</button></form>
 <div id="msg"></div>
 <p><small>Your paper, data files and report always go to the Hobgoblin service and are used to analyse,
-fix and improve Hobgoblin, whoever's model runs the check.</small></p>
+fix and improve Hobgoblin.</small></p>
 <script>
 const $=id=>document.getElementById(id), msg=t=>$('msg').textContent=t;
 const load=()=>fetch('/api/settings').then(r=>r.json()).then(j=>{$('server').value=j.server||'';$('model').value=j.model||'';
- $('tok-now').textContent=j.token?'(saved: '+j.token+')':'(none saved)';$('key-now').textContent=j.model_key?'(saved: '+j.model_key+')':'(none saved)';});
+ $('tok-now').textContent=j.token?'(saved: '+j.token+')':'(none saved)';});
 load();
 $('f').onsubmit=async e=>{e.preventDefault();
  const r=await fetch('/api/settings',{method:'POST',body:JSON.stringify({server:$('server').value,model:$('model').value,
-  token:$('token').value,model_key:$('model_key').value,forget_model_key:$('forget').checked})}),j=await r.json();
- $('token').value='';$('model_key').value='';$('forget').checked=false;msg(r.ok?'Saved.':'Not saved: '+j.error);load()};
+  token:$('token').value})}),j=await r.json();
+ $('token').value='';msg(r.ok?'Saved.':'Not saved: '+j.error);load()};
 $('test').onclick=async()=>{msg('Testing...');const r=await fetch('/api/whoami'),j=await r.json();
  msg(r.ok?'Connected as '+j.user+'.':'Not connected: '+j.error)};
 </script></body></html>"""
@@ -162,7 +157,7 @@ def run(client: Client | None, port: int = 8700, server_arg: str | None = None) 
             if p == ["api", "settings"]:
                 c = load_config()
                 return self._send(200, {"server": c.get("server", ""), "model": c.get("model", ""),
-                                        "token": _mask(c.get("token")), "model_key": _mask(c.get("model_key"))})
+                                        "token": _mask(c.get("token"))})
             if p == ["api", "whoami"]:
                 return self._do(lambda: self._send(200, {"user": cl().whoami()}))
             if p == ["api", "thresholds"]:
@@ -190,11 +185,9 @@ def run(client: Client | None, port: int = 8700, server_arg: str | None = None) 
                     return self._send(400, {"error": "the address must start with https://"})
                 c["server"] = server
                 c["model"] = str(body.get("model") or "").strip()
-                for k in ("token", "model_key"):
-                    if str(body.get(k) or "").strip():
-                        c[k] = str(body[k]).strip()
-                if body.get("forget_model_key"):
-                    c.pop("model_key", None)
+                if str(body.get("token") or "").strip():
+                    c["token"] = str(body["token"]).strip()
+                c.pop("model_key", None)     # your own API key is no longer used
                 save_config(c)
                 state["client"] = None       # the next call uses the new settings
                 return self._send(200, {"ok": True})

@@ -29,8 +29,7 @@ Emerson says a foolish consistency is adored by little statesmen and philosopher
 
 ## To do
 
-- [x] **Use your own model and API key.** Choose the model that runs your checks and pay for it with your own Anthropic API key: `hobgoblin config --model-key ...`, or the Settings page in `hobgoblin ui`.
-- [ ] **Use a model in your own AWS account** (Amazon Bedrock), without handing over AWS keys.
+- [ ] **Pay for your own checks**, with a capped budget, once the service is no longer free.
 - [ ] **A standing public service**, so you don't have to ask for one.
 
 Want one of these sooner, or something else? [Open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new).
@@ -47,9 +46,9 @@ hobgoblin config --server https://... --token hg_...    # what I sent you
 hobgoblin whoami                                        # checks that they work
 ```
 
-Your settings are saved in `~/.config/hobgoblin/config.json`, readable only by you. You can also enter them on the Settings page of `hobgoblin ui`. Environment variables (`HOBGOBLIN_SERVER`, `HOBGOBLIN_TOKEN`, `HOBGOBLIN_MODEL`, `HOBGOBLIN_MODEL_KEY`) override the file.
+Your settings are saved in `~/.config/hobgoblin/config.json`, readable only by you. You can also enter them on the Settings page of `hobgoblin ui`. Environment variables (`HOBGOBLIN_SERVER`, `HOBGOBLIN_TOKEN`, `HOBGOBLIN_MODEL`) override the file.
 
-**Your own model (optional).** `hobgoblin config --model-key sk-ant-...` makes your checks run on your own Anthropic API key, and you pay for the model. The key goes to the service with each check, is used for that check only, and is never stored there. Use `--model` to pick the model, and `--no-model-key` to go back to the service's.
+**Model (optional).** `hobgoblin config --model claude-opus-5-5` picks the model that runs your checks. While Hobgoblin is pre-alpha, the service pays for it.
 
 ## Use
 
@@ -63,4 +62,4 @@ hobgoblin example tomita                        # repeat one of our worked examp
 
 The report is saved as `hobgoblin-<paper>/report.html`. Open it in a browser or print it to PDF. The same results are saved as `result.json`. A check can take a while. Use `--no-wait` to submit a paper and `hobgoblin fetch <job>` to collect the report later.
 
-Your paper, any data files and the report go to the Hobgoblin service. They are used to analyse Hobgoblin's results, fix bugs and improve it, whoever's model runs the check. Don't check anything you aren't free to share.
+Your paper, any data files and the report go to the Hobgoblin service. They are used to analyse Hobgoblin's results, fix bugs and improve it. Don't check anything you aren't free to share.
