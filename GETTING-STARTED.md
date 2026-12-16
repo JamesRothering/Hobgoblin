@@ -1,8 +1,17 @@
-# Getting started: the Tomita walkthrough
+# Getting started: two worked examples
 
-This page follows one real check from start to finish. The paper is Masaru Tomita's *An Efficient Augmented-Context-Free Parsing Algorithm* (Computational Linguistics, 1987), the paper that introduced GLR parsing. Every command, output and number below comes from an actual run on 16 December 2026. The run used a copy of the service on my own machine, so the address and the token shown in steps 2 and 3 are examples.
+This page follows two real checks from start to finish, one for each thing Hobgoblin checks:
 
-Hobgoblin is **pre-alpha**. The reports can be wrong, and how they look will change.
+| Example | Checks | The paper | Our report |
+|---|---|---|---|
+| **Tomita** (steps 1-6) | Consistency | Masaru Tomita, *An Efficient Augmented-Context-Free Parsing Algorithm*, Computational Linguistics, 1987: the paper that introduced GLR parsing | [PDF](examples/tomita/reference/report.pdf) |
+| **PLOS One** (step 7) | Integrity | Seyed Houtan Shahidi, *Assessing lactate stability at the minimum lactate steady state velocity in male trained middle-distance runners*, PLOS One, 2026, whose data Blacklight found to match a seeded random-number generator | [PDF](examples/plos-rng/reference/report.pdf) |
+
+The papers, their data, where they come from, their licences and our full reference results are all in [`examples/`](examples/). You can repeat either check in one command, and compare your result with ours (step 8).
+
+Every command, output and number below comes from actual runs on 16 December 2026. The runs used a copy of the service on my own machine, so the address and the token shown in steps 2 and 3 are examples.
+
+Hobgoblin is **pre-alpha**. The reports can be wrong, and how they look will change. Anyone may apply to use it as a pre-alpha tester, and testers are expected to say how each report did.
 
 ## 1. Ask for access
 
@@ -30,7 +39,7 @@ The form opens with your name and paper filled in. It asks for:
 | Who pays for the model? | The service's model |
 | Where should I send your address and token? | empty: the email on your GitHub profile |
 
-You also confirm that Hobgoblin is pre-alpha, that your paper, data and report are kept and used to improve Hobgoblin, and that you have the right to upload the paper.
+You also confirm that Hobgoblin is pre-alpha, that you'll give feedback on each report as a tester, that your paper, data and report are kept and used to improve Hobgoblin, and that you have the right to upload the paper.
 
 **The issue is public.** Describe the paper there, but don't attach it: you upload it yourself in step 5. Never post a token or an API key.
 
@@ -76,6 +85,8 @@ Download the paper, and the 1985 companion paper so that the two can be compared
 $ curl -L -o Tomita-second-J87-1004.pdf https://aclanthology.org/J87-1004.pdf
 $ curl -L -o Tomita-first-0149.pdf https://ijcai.org/proceedings/1985/0149.pdf
 ```
+
+Or let Hobgoblin fetch both, checked against their fingerprints: `hobgoblin example tomita --fetch`.
 
 The first file is the paper to check. The report prints its SHA-256 fingerprint (`2f083cbd…`), so you can confirm that the paper checked is the one you meant.
 
@@ -137,7 +148,75 @@ Each finding gives:
 
 The report ends with its **limits**: what wasn't checked, and why. Read them. In this run, for example, the scan was read from page images, several references weren't checked against public records, and the sec. 5 and sec. 8 timings can't be reproduced from the paper.
 
-The full report from this run is in [docs/getting-started/tomita-report.html](docs/getting-started/tomita-report.html). Download it and open it in a browser.
+The full report from this run: [PDF](examples/tomita/reference/report.pdf) (shown on GitHub), [HTML](examples/tomita/reference/report.html) (download and open it) and [JSON](examples/tomita/reference/result.json).
+
+## 7. The second example: data that came from a random-number generator
+
+The integrity check asks a different question: were the paper's "measured" values actually produced by a random-number generator?
+
+**Why this paper.** On 10 December 2026, Blacklight reported that it had scanned the source data of more than a million papers and found 500 whose data are the output of common random-number generators started from common seeds. It estimates that more than 1% of empirical papers present random numbers as data ([Blacklight, "Hundreds of papers report randomly generated numbers as data"](https://blacklight.science/posts/papers-report-rng-data/)). Of the two cases the post works through, this one is the shorter paper (13 pages) and the more striking repeat. [`examples/README.md`](examples/README.md) explains the choice and gives the sources and licences.
+
+**The files.** The paper and its data are in [`examples/plos-rng/`](examples/plos-rng/). Both are CC BY 4.0. The data are the spreadsheet the author deposited on Zenodo:
+- [`Shahidi-2026-PLOS-One-e0344573.pdf`](examples/plos-rng/Shahidi-2026-PLOS-One-e0344573.pdf), the paper;
+- [`MLSS-Full-Data.xlsx`](examples/plos-rng/MLSS-Full-Data.xlsx), its deposited data, passed with `--data` so that the integrity check has full-precision values to work on.
+
+```console
+$ hobgoblin check Shahidi-2026-PLOS-One-e0344573.pdf --threshold 1e-12 --data MLSS-Full-Data.xlsx
+Submitted. Job kmRYS_6Tc_7ZBQYDKkIekC--
+  00:35:10 queued
+  00:35:20 running
+  00:50:41 done
+Findings: 41
+Report: hobgoblin-Shahidi-2026-PLOS-One-e0344573/report.html
+```
+
+The check took 15 minutes. **It found every data column.** Each of the spreadsheet's 21 columns, from V̇O₂ in the 3000 m trial to lactate at minute 30, equals NumPy's normal generator after `np.random.seed(42)`, one 15-value block after another, each shifted and scaled to the mean and spread the paper prints. That's Blacklight's own result in full: its post describes the first column. Every match is exact to within 10⁻¹² or better, most to about 10⁻¹⁵. The chance of each arising by coincidence is between about 10⁻²⁶ and 10⁻³⁸, far below the 1e-12 threshold, so each gets verdict **G, generated data presented as measured**.
+
+One finding shows how such a match is read:
+
+![A generator match in full](docs/getting-started/plos-report-finding.png)
+
+For resting lactate, 14 of the 15 values are the generator's output to 14 decimal places. For the 15th, the generator gives a negative lactate, which is physically impossible. The file has the same 13 digits, positive.
+
+The consistency check found 20 problems in the paper itself, 2 of them in its core claims. Here is the top of the report:
+
+![The top of the PLOS One report](docs/getting-started/plos-report-top.png)
+
+| Verdicts | Findings |
+|---|---|
+| G, generated data presented as measured | 21: every data column |
+| X, contradicted | 6, among them the headline conclusion, which the paper's own Results and data contradict |
+| D, does not follow | 3 |
+| M, minor error | 8 |
+| U, unverifiable | 3 |
+
+A match shows that the numbers came from a generator. It doesn't show why: they could be a placeholder that was never replaced, a simulation that wasn't described, or something else. Hobgoblin makes no claim about intent, and neither does Blacklight. As of 16 December 2026, the article shows no correction or retraction.
+
+The full report: [PDF](examples/plos-rng/reference/report.pdf) (shown on GitHub), [HTML](examples/plos-rng/reference/report.html) and [JSON](examples/plos-rng/reference/result.json).
+
+
+## 8. Repeat the examples yourself
+
+Each example is one command. It downloads the files from their publishers, checks that they're byte for byte the ones we checked, runs the check with our settings, and compares your verdicts with ours:
+
+```console
+$ hobgoblin example tomita
+Example tomita: files in hobgoblin-example-tomita/
+  fetching Tomita-second-J87-1004.pdf
+  Tomita-second-J87-1004.pdf  sha256 2f083cbd1499... ok
+  fetching Tomita-first-0149.pdf
+  Tomita-first-0149.pdf  sha256 52254185e61a... ok
+Checking with the example's settings: checks consistency, integrity, threshold 1e-12
+Submitted. Job ...
+```
+
+When the check is done, it saves your report in `hobgoblin-example-tomita/report/`, prints a table of verdicts (ours, from the reference run, next to yours) and links to our reference report. `hobgoblin example plos-rng` does the same for the second example.
+
+```console
+$ hobgoblin example            # lists the examples
+```
+
+Your findings will be worded differently, because each run writes them afresh. Open your report next to ours and compare them. If a later version of Hobgoblin finds something we missed, or drops something we found, that's worth knowing: [open an issue](https://github.com/JamesRothering/Hobgoblin/issues/new).
 
 ## What happens to your paper
 
